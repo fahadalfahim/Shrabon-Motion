@@ -9,7 +9,7 @@ export async function POST(
 ) {
   try {
     const { provider } = await context.params;
-    if (provider !== 'bkash' && provider !== 'nagad') {
+    if (provider !== 'bkash' && provider !== 'nagad' && provider !== 'rocket') {
       return NextResponse.json({ error: 'Unsupported webhook provider.' }, { status: 400 });
     }
 

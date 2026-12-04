@@ -221,6 +221,66 @@ describe('Cloudflare D1 Compatibility & Edge Exports', () => {
     );
     expect(Number(bAfter.rows[0]?.paid_rental_bdt)).toBe(1500);
 
+    // Record DBBL Rocket payment via record_payment_atomic
+    const rocketRes = await d1Query<{ result: { payment_id: string } }>(
+      d1,
+      `SELECT record_payment_atomic($1::uuid, $2::text, $3::text, $4::numeric, $5::text, $6::text, $7::text, $8::uuid, $9::text) AS result`,
+      [bookingId, 'rental', 'rocket', 500, 'RCP-D1-ROCKET', 'RCK-D1-01', 'Rocket advance', 'prof-test-admin', 'idem-d1-rocket']
+    );
+    expect(rocketRes.rows[0]?.result.payment_id).toBeTruthy();
+
+    // Guest pending MFS submission (Rocket) + Admin verification SQL parity
+    const bMeta = await d1Query<{ customer_id: string }>(
+      d1,
+      `SELECT customer_id FROM bookings WHERE id = $1`,
+      [bookingId]
+    );
+    const customerId = bMeta.rows[0]?.customer_id;
+
+    const pendingInsert = await d1Query<{ id: string }>(
+      d1,
+      `INSERT INTO payments (
+        booking_id, customer_id, payment_category, method, amount_bdt, status,
+        receipt_number, reference_number, notes
+      ) VALUES ($1, $2, $3, $4, $5, 'pending', $6, $7, $8)
+      RETURNING id`,
+      [bookingId, customerId, 'rental', 'rocket', 750, 'RCP-D1-PEND', 'RCKPEND750', 'Sender: 01711000222']
+    );
+    const pendingPayId = pendingInsert.rows[0]?.id;
+    expect(pendingPayId).toBeTruthy();
+
+    await d1Query(
+      d1,
+      `INSERT INTO payment_transactions (
+        payment_id, booking_id, provider, external_tx_id, idempotency_key,
+        amount_bdt, currency, status, webhook_verified, raw_payload
+      ) VALUES ($1, $2, $3, $4, $5, $6, 'BDT', 'pending', false, $7::jsonb)`,
+      [pendingPayId, bookingId, 'rocket', 'RCKPEND750', 'guest-mfs:rocket:RCKPEND750', 750, JSON.stringify({ method: 'rocket' })]
+    );
+
+    await d1Query(
+      d1,
+      `UPDATE payments SET status = $2, recorded_by = $3, updated_at = now() WHERE id = $1`,
+      [pendingPayId, 'completed', 'prof-test-admin']
+    );
+    await d1Query(
+      d1,
+      `UPDATE payment_transactions SET status = $2, webhook_verified = $3 WHERE payment_id = $1`,
+      [pendingPayId, 'completed', true]
+    );
+    await d1Query(
+      d1,
+      `UPDATE bookings SET paid_rental_bdt = paid_rental_bdt + $2 WHERE id = $1`,
+      [bookingId, 750]
+    );
+
+    const bVerified = await d1Query<{ paid_rental_bdt: number }>(
+      d1,
+      `SELECT paid_rental_bdt FROM bookings WHERE id = $1`,
+      [bookingId]
+    );
+    expect(Number(bVerified.rows[0]?.paid_rental_bdt)).toBe(2750);
+
     // Transition to cancelled and confirm clean status history
     await d1Query(
       d1,

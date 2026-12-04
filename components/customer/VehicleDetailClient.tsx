@@ -14,6 +14,7 @@ import { useApp } from '@/components/providers/AppProvider';
 import { toSafeIso } from '@/lib/date/dhaka';
 import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
 import { CrystalField, CrystalInput } from '@/components/glass/CrystalInput';
+import { BkashLogo, NagadLogo, RocketLogo } from '@/components/payments/PaymentMethodIcons';
 import type { AvailabilityCheckResult, PriceBreakdown, Vehicle } from '@/types';
 
 function defaultInput(hoursAhead: number): string {
@@ -295,7 +296,7 @@ export function VehicleDetailClient({
                   color: 'var(--cta-primary-text)',
                   borderColor: 'var(--cta-primary-border)',
                 }}
-                className="w-full min-h-[48px] rounded-xl border flex items-center justify-center gap-2 text-sm font-semibold"
+                className="crystal-sheen w-full min-h-[48px] rounded-xl border flex items-center justify-center gap-2 text-sm font-semibold transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 <span>{messages.cars.bookVehicle}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -309,6 +310,12 @@ export function VehicleDetailClient({
                 {locale === 'bn' ? 'অন্য তারিখ নির্বাচন করুন' : 'Select Available Dates to Book'}
               </button>
             )}
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <BkashLogo className="h-6 scale-95" />
+              <NagadLogo className="h-6 scale-95" />
+              <RocketLogo className="h-6 scale-95" />
+            </div>
 
             <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" />

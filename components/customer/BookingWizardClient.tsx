@@ -1,5 +1,10 @@
 'use client';
 
+import {
+  MfsPaymentSelector,
+  type SelectedCheckoutMethod,
+} from '@/components/payments/MfsPaymentSelector';
+
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -66,6 +71,11 @@ export function BookingWizardClient({
   const [drivingLicenseDetails, setDrivingLicenseDetails] = useState('');
   const [couponCode, setCouponCode] = useState('');
   const [customerNotes, setCustomerNotes] = useState('');
+  const [checkoutMethod, setCheckoutMethod] = useState<SelectedCheckoutMethod>('pay_later');
+  const [mfsSenderPhone, setMfsSenderPhone] = useState('');
+  const [mfsTransactionId, setMfsTransactionId] = useState('');
+  const [mfsAmountBdt, setMfsAmountBdt] = useState('1000');
+  const [mfsCategory, setMfsCategory] = useState<'rental' | 'security_deposit'>('rental');
 
   const [avail, setAvail] = useState<AvailabilityCheckResult | null>(null);
   const [price, setPrice] = useState<PriceBreakdown | null>(null);
@@ -150,6 +160,16 @@ export function BookingWizardClient({
           drivingLicenseDetails: drivingLicenseDetails || undefined,
           customerNotes: customerNotes || undefined,
           couponCode: couponCode.trim() || undefined,
+          mfsPayment:
+            checkoutMethod !== 'pay_later' && mfsSenderPhone.trim() && mfsTransactionId.trim()
+              ? {
+                  method: checkoutMethod,
+                  paymentCategory: mfsCategory,
+                  amountBdt: Math.max(1, Number(mfsAmountBdt) || 1000),
+                  senderPhone: mfsSenderPhone.trim(),
+                  transactionId: mfsTransactionId.trim(),
+                }
+              : undefined,
         }),
       });
 
@@ -378,6 +398,41 @@ export function BookingWizardClient({
               placeholder="Flight number, preferred chauffeur language, or custom stops..."
             />
           </CrystalField>
+        </CrystalCard>
+
+        {/* Step 3: Payment Option (bKash / Nagad / Rocket or Cash) */}
+        <CrystalCard elevated className="p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base sm:text-lg font-semibold">
+              {locale === 'bn'
+                ? '৩. পেমেন্ট মাধ্যম (বিকাশ / নগদ / রকেট বা নগদ)'
+                : '3. Payment Option (bKash / Nagad / Rocket or Cash)'}
+            </h2>
+            <CrystalBadge tone="neutral">
+              {locale === 'bn' ? 'অ্যাডমিন ভেরিফাইড' : 'Admin Verified MFS'}
+            </CrystalBadge>
+          </div>
+          <MfsPaymentSelector
+            method={checkoutMethod}
+            onMethodChange={(nextMethod) => {
+              setCheckoutMethod(nextMethod);
+              if (nextMethod !== 'pay_later' && !mfsSenderPhone && customerPhone) {
+                setMfsSenderPhone(customerPhone);
+              }
+            }}
+            senderPhone={mfsSenderPhone}
+            onSenderPhoneChange={setMfsSenderPhone}
+            transactionId={mfsTransactionId}
+            onTransactionIdChange={setMfsTransactionId}
+            amountBdt={mfsAmountBdt}
+            onAmountBdtChange={setMfsAmountBdt}
+            paymentCategory={mfsCategory}
+            onPaymentCategoryChange={setMfsCategory}
+            suggestedRentalBdt={price?.rental_total_bdt ?? vehicle.base_daily_rate_bdt}
+            suggestedDepositBdt={vehicle.security_deposit_bdt}
+            locale={locale}
+            allowPayLater
+          />
         </CrystalCard>
       </div>
 

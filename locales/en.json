@@ -83,7 +83,7 @@
     "guestBadge": "Guest Booking — No Account Required",
     "stepDates": "1. Schedule & Availability",
     "stepDetails": "2. Guest Details",
-    "stepReview": "3. Price Review & Submit",
+    "stepReview": "4. Price Review & Submit",
     "availableMsg": "Vehicle is available for your exact interval.",
     "unavailableMsg": "Selected interval conflicts with existing schedule.",
     "fullName": "Full Name",

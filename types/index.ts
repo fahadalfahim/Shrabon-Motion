@@ -17,7 +17,7 @@ export type BookingStatus =
   | 'cancelled';
 
 export type PaymentCategory = 'rental' | 'security_deposit' | 'late_fee' | 'damage_charge';
-export type PaymentMethod = 'cash' | 'bkash' | 'nagad' | 'bank_transfer' | 'sslcommerz' | 'card';
+export type PaymentMethod = 'cash' | 'bkash' | 'nagad' | 'rocket' | 'bank_transfer' | 'sslcommerz' | 'card';
 
 export interface VehicleImage {
   id: string;

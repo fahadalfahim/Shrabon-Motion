@@ -75,6 +75,27 @@
   --status-info-text: #e2e8f0;
   --status-info-border: rgba(255, 255, 255, 0.34);
   --status-info-bg: rgba(255, 255, 255, 0.07);
+
+  /* Tactile Skeuomorphic Hardware + Crystal Tokens (Dark) */
+  --skeuo-bezel-bg: linear-gradient(180deg, rgba(38, 38, 44, 0.94) 0%, rgba(16, 16, 20, 0.96) 100%);
+  --skeuo-bezel-text: #f7f7f8;
+  --skeuo-bezel-muted: rgba(247, 247, 248, 0.62);
+  --skeuo-bezel-border: rgba(255, 255, 255, 0.22);
+  --skeuo-bezel-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.72),
+    0 16px 38px rgba(0, 0, 0, 0.58);
+  --skeuo-recessed-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0.34) 100%);
+  --skeuo-recessed-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, 0.62),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 46px rgba(0, 0, 0, 0.44);
+  --skeuo-knob-bg: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.98) 0%, rgba(214, 218, 228, 0.94) 55%, rgba(145, 150, 165, 0.94) 100%);
+  --skeuo-knob-text: #0a0a0d;
+  --skeuo-knob-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.34),
+    0 6px 16px rgba(0, 0, 0, 0.52);
 }
 
 [data-theme="light"] {
@@ -144,6 +165,27 @@
   --status-info-text: #111827;
   --status-info-border: rgba(17, 24, 39, 0.25);
   --status-info-bg: rgba(17, 24, 39, 0.06);
+
+  /* Tactile Skeuomorphic Hardware + Crystal Tokens (Light — Charcoal Hardware Bars on Crystal Alabaster Board) */
+  --skeuo-bezel-bg: linear-gradient(180deg, rgba(44, 41, 39, 0.94) 0%, rgba(24, 22, 21, 0.97) 100%);
+  --skeuo-bezel-text: #faf9f6;
+  --skeuo-bezel-muted: rgba(250, 249, 246, 0.64);
+  --skeuo-bezel-border: rgba(255, 255, 255, 0.22);
+  --skeuo-bezel-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.55),
+    0 16px 36px rgba(15, 18, 28, 0.24);
+  --skeuo-recessed-bg: linear-gradient(165deg, rgba(235, 237, 242, 0.65) 0%, rgba(250, 250, 252, 0.78) 100%);
+  --skeuo-recessed-shadow:
+    inset 0 3px 10px rgba(15, 18, 28, 0.10),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.95),
+    0 18px 42px rgba(15, 18, 28, 0.08);
+  --skeuo-knob-bg: radial-gradient(circle at 32% 28%, #ffffff 0%, #e7e9f0 56%, #c6cbd6 100%);
+  --skeuo-knob-text: #111114;
+  --skeuo-knob-shadow:
+    inset 0 2px 3px #ffffff,
+    inset 0 -2px 5px rgba(0, 0, 0, 0.22),
+    0 6px 14px rgba(0, 0, 0, 0.28);
 }
 
 /* ============================================================================
@@ -272,6 +314,85 @@
 .safe-x {
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
+}
+
+/* Tactile Skeuomorphic Hardware + Pure Crystal Components (Explicit Zero Blur) */
+.skeuo-bezel {
+  position: relative;
+  background-image: var(--skeuo-bezel-bg);
+  color: var(--skeuo-bezel-text);
+  border: 1px solid var(--skeuo-bezel-border);
+  box-shadow: var(--skeuo-bezel-shadow);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.skeuo-recessed {
+  position: relative;
+  background-image: var(--skeuo-recessed-bg);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--skeuo-recessed-shadow);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.skeuo-dial {
+  position: relative;
+  background-image: var(--skeuo-knob-bg);
+  color: var(--skeuo-knob-text);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow: var(--skeuo-knob-shadow);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+}
+
+.skeuo-dial:active {
+  transform: scale(0.91) translateY(1px);
+}
+
+.crystal-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.crystal-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -40% auto -40% -90%;
+  width: 55%;
+  transform: skewX(-24deg);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+}
+
+.crystal-sheen:hover::after {
+  opacity: 1;
+  transform: skewX(-24deg) translateX(360%);
+}
+
+@keyframes fabHaloPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 0 rgba(255, 255, 255, 0.36),
+      var(--skeuo-knob-shadow);
+  }
+  50% {
+    box-shadow:
+      0 0 0 7px rgba(255, 255, 255, 0.04),
+      var(--skeuo-knob-shadow);
+  }
+}
+
+.fab-halo {
+  animation: fabHaloPulse 2.8s ease-in-out infinite;
 }
 }
 

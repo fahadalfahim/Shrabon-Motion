@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   Activity,
   BarChart3,
@@ -12,14 +13,17 @@ import {
   ChevronLeft,
   ChevronRight,
   CreditCard,
+  ExternalLink,
   FileCode2,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
+  Plus,
   Receipt,
   Settings,
   Shield,
+  ShieldAlert,
   Sun,
   Users,
   Wrench,
@@ -30,7 +34,7 @@ import { ShrabonLogo } from '@/components/navigation/ShrabonLogo';
 import type { AdminUserSession } from '@/types';
 
 const ADMIN_NAV = [
-  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin', label: 'Overview', icon: LayoutDashboard },
   { href: '/admin/bookings', label: 'Bookings', icon: CalendarClock },
   { href: '/admin/availability', label: 'Availability', icon: Shield },
   { href: '/admin/cars', label: 'Vehicles', icon: Car },
@@ -46,6 +50,13 @@ const ADMIN_NAV = [
   { href: '/admin/audit-logs', label: 'Audit Logs', icon: Activity },
 ];
 
+const QUICK_COMMANDS = [
+  { href: '/admin/cars', label: 'Add / Edit Vehicle', icon: Car },
+  { href: '/admin/bookings', label: 'Pending Bookings', icon: CalendarClock },
+  { href: '/admin/availability', label: 'Block Vehicle / Fleet', icon: ShieldAlert },
+  { href: '/admin/payments', label: 'Verify bKash / Nagad / Rocket', icon: CreditCard },
+];
+
 export function AdminShell({
   user,
   unreadNotifications = 0,
@@ -58,8 +69,9 @@ export function AdminShell({
   const pathname = usePathname();
   const router = useRouter();
   const { resolvedTheme, setTheme } = useApp();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [fabOpen, setFabOpen] = useState(false);
 
   const handleLogout = async () => {
     await fetch('/api/admin/auth/logout', { method: 'POST' });
@@ -67,141 +79,110 @@ export function AdminShell({
     router.refresh();
   };
 
-  return (
-    <div className="min-h-dvh flex flex-col lg:flex-row">
-      {/* Desktop Collapsible Pure Glass Sidebar */}
-      <aside
-        className={`hidden lg:flex flex-col shrink-0 p-3 transition-all duration-200 ${
-          collapsed ? 'w-[84px]' : 'w-[264px]'
-        }`}
-      >
-        <div className="glass-surface-strong rounded-2xl flex-1 flex flex-col justify-between p-3 sticky top-3 max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-2 px-1">
-              <Link href="/admin" className="min-w-0">
-                <ShrabonLogo compact={collapsed} brandName="Shrabon Motion" />
-              </Link>
-              <button
-                type="button"
-                onClick={() => setCollapsed((c) => !c)}
-                aria-label="Toggle sidebar width"
-                className="glass-interactive w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-              >
-                {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-              </button>
-            </div>
+  const desktopBottomTabs = [
+    { href: '/admin', label: 'Overview' },
+    { href: '/admin/bookings', label: 'Activity' },
+    { href: '/admin/availability', label: 'Schedule' },
+    { href: '/admin/cars', label: 'Fleet' },
+    { href: '/admin/payments', label: 'Payments' },
+    { href: '/admin/reports', label: 'Reports' },
+  ];
 
-            <nav className="space-y-1">
-              {ADMIN_NAV.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    title={item.label}
-                    className={`min-h-[42px] px-3 rounded-xl flex items-center justify-between gap-2.5 text-sm transition-colors ${
-                      active
-                        ? 'glass-surface-elevated font-semibold text-[var(--text-primary)]'
-                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-white/5'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <Icon className="w-4 h-4 shrink-0" />
-                      {!collapsed ? <span className="truncate">{item.label}</span> : null}
-                    </span>
-                    {!collapsed && item.href === '/admin/notifications' && unreadNotifications > 0 ? (
-                      <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-white text-black">
-                        {unreadNotifications}
-                      </span>
-                    ) : null}
-                  </Link>
-                );
-              })}
-            </nav>
+  const isActive = (href: string) =>
+    href === '/admin' ? pathname === '/admin' : pathname.startsWith(href);
+
+  return (
+    <div className="min-h-dvh flex flex-col gap-3 p-2.5 sm:p-4 lg:p-5 pb-28 lg:pb-24">
+      {/* Top Floating Tactile Skeuomorphic Command Bar (Matches Reference Dashboard Header) */}
+      <motion.header
+        initial={{ y: -14, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+        className="sticky top-2.5 z-40 safe-top"
+      >
+        <div className="mx-auto max-w-[1520px] skeuo-bezel rounded-full px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label="Open admin menu"
+              className="lg:hidden skeuo-dial w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </motion.button>
+            <Link href="/admin" className="flex items-center gap-2.5 min-w-0">
+              <span className="w-8 h-8 rounded-full bg-white/10 border border-white/25 flex items-center justify-center text-xs font-bold text-white shrink-0">
+                {user.full_name.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="text-xs sm:text-sm font-semibold text-white truncate">
+                Welcome, {user.full_name}
+              </span>
+            </Link>
           </div>
 
-          <div className="pt-4 border-t border-[var(--glass-border-subtle)] space-y-2">
-            {!collapsed ? (
-              <div className="px-2">
-                <div className="text-xs font-semibold truncate">{user.full_name}</div>
-                <div className="text-[11px] text-[var(--text-muted)] truncate">{user.role_name}</div>
-              </div>
-            ) : null}
-            <button
+          {/* Center Tactile Status Pill */}
+          <div className="hidden md:flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/35 border border-white/12 text-xs text-white/80">
+            <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-sky-400 via-fuchsia-400 to-emerald-400 shadow-[0_0_12px_rgba(96,165,250,0.9)] animate-pulse" />
+            <span className="font-medium tracking-wide">Shrabon Motion • Live Fleet Telemetry</span>
+          </div>
+
+          {/* Right Metallic Dials */}
+          <div className="flex items-center gap-2 shrink-0">
+            <motion.button
               type="button"
-              onClick={handleLogout}
-              className="glass-interactive w-full min-h-[42px] px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-medium"
+              whileHover={{ scale: 1.08 }}
+              whileTap={{ scale: 0.88, rotate: 90 }}
+              onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+              aria-label="Toggle dark or light theme"
+              className="skeuo-dial w-9 h-9 rounded-full flex items-center justify-center cursor-pointer"
             >
-              <LogOut className="w-4 h-4 shrink-0" />
-              {!collapsed ? <span>Sign Out</span> : null}
-            </button>
+              {resolvedTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </motion.button>
+
+            <Link
+              href="/admin/notifications"
+              className="relative skeuo-dial h-9 px-3 rounded-full flex items-center gap-1.5 text-xs font-bold hover:-translate-y-0.5 active:scale-95 transition-transform"
+            >
+              <Bell className="w-3.5 h-3.5" />
+              {unreadNotifications > 0 ? (
+                <span className="px-1.5 py-0.5 rounded-full bg-black text-white text-[10px] font-bold">
+                  {unreadNotifications}
+                </span>
+              ) : null}
+            </Link>
+
+            <Link
+              href="/"
+              className="hidden sm:inline-flex min-h-[36px] px-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white items-center gap-1.5 text-xs font-medium transition-transform active:scale-95"
+            >
+              <span>Public Site</span>
+              <ExternalLink className="w-3 h-3" />
+            </Link>
           </div>
         </div>
-      </aside>
 
-      {/* Main Content Area + Top Bar */}
-      <div className="flex-1 min-w-0 flex flex-col pb-20 lg:pb-6">
-        <header className="sticky top-0 z-40 safe-top px-3 sm:px-6 pt-3">
-          <div className="glass-surface-strong rounded-2xl px-3.5 sm:px-5 h-14 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((v) => !v)}
-                aria-label="Open admin menu"
-                className="lg:hidden glass-interactive min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center"
-              >
-                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </button>
-              <div className="lg:hidden min-w-0">
-                <ShrabonLogo compact brandName="Shrabon Motion" />
-              </div>
-              <span className="text-xs sm:text-sm font-semibold truncate">
-                Shrabon Motion • Operations Console
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-                aria-label="Toggle dark or light theme"
-                className="glass-interactive min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center"
-              >
-                {resolvedTheme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-              <Link
-                href="/admin/notifications"
-                className="glass-interactive min-h-[40px] px-3 rounded-xl flex items-center gap-1.5 text-xs font-medium"
-              >
-                <Bell className="w-4 h-4" />
-                {unreadNotifications > 0 ? (
-                  <span className="px-1.5 py-0.5 rounded-full bg-white text-black text-[10px] font-bold">
-                    {unreadNotifications}
-                  </span>
-                ) : null}
-              </Link>
-              <Link
-                href="/"
-                className="hidden sm:inline-flex glass-interactive min-h-[40px] px-3 rounded-xl items-center text-xs font-medium"
-              >
-                Public Site ↗
-              </Link>
-            </div>
-          </div>
-
-          {/* Mobile Drawer Menu */}
+        {/* Mobile Drawer */}
+        <AnimatePresence>
           {mobileMenuOpen ? (
-            <div className="lg:hidden mt-2 glass-modal rounded-2xl p-3 max-h-[70dvh] overflow-y-auto space-y-1">
+            <motion.div
+              initial={{ opacity: 0, y: -12, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+              className="lg:hidden mt-2 glass-modal rounded-3xl p-3 max-h-[68dvh] overflow-y-auto space-y-1"
+            >
               {ADMIN_NAV.map((item) => {
                 const Icon = item.icon;
+                const active = isActive(item.href);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="glass-interactive min-h-[44px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium"
+                    className={`min-h-[44px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium transition-colors ${
+                      active ? 'glass-surface-elevated font-semibold' : 'glass-interactive'
+                    }`}
                   >
                     <Icon className="w-4 h-4" />
                     <span>{item.label}</span>
@@ -211,44 +192,278 @@ export function AdminShell({
               <button
                 type="button"
                 onClick={handleLogout}
-                className="glass-interactive w-full min-h-[44px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium text-[var(--status-danger-text)]"
+                className="glass-interactive w-full min-h-[44px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium text-[var(--status-danger-text)] cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Sign Out ({user.email})</span>
               </button>
-            </div>
+            </motion.div>
           ) : null}
-        </header>
+        </AnimatePresence>
+      </motion.header>
 
-        <main className="flex-1 min-w-0 px-3 sm:px-6 pt-5">{children}</main>
+      {/* Center Stage: Floating Left Vertical Hardware Pill Rail + Recessed Dashboard Frame */}
+      <div className="mx-auto w-full max-w-[1520px] flex-1 flex items-start gap-4">
+        {/* Desktop Floating Vertical Hardware Pill Dock (Matches Left Vertical Capsule in Reference) */}
+        <motion.aside
+          initial={{ x: -16, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+          className={`hidden lg:flex flex-col shrink-0 sticky top-20 transition-all duration-300 ${
+            collapsed ? 'w-[74px]' : 'w-[244px]'
+          }`}
+        >
+          <div className="skeuo-bezel rounded-[34px] p-2.5 flex flex-col justify-between gap-3 max-h-[calc(100dvh-10rem)] overflow-y-auto">
+            <div className="space-y-2.5">
+              <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between px-1.5'} gap-2`}>
+                {!collapsed ? (
+                  <Link href="/admin" className="min-w-0">
+                    <ShrabonLogo brandName="Shrabon" />
+                  </Link>
+                ) : null}
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.08 }}
+                  whileTap={{ scale: 0.88 }}
+                  onClick={() => setCollapsed((c) => !c)}
+                  aria-label="Toggle sidebar dock width"
+                  className="skeuo-dial w-9 h-9 rounded-full flex items-center justify-center shrink-0 cursor-pointer"
+                >
+                  {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+                </motion.button>
+              </div>
+
+              <nav className="space-y-1">
+                {ADMIN_NAV.map((item) => {
+                  const Icon = item.icon;
+                  const active = isActive(item.href);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      title={item.label}
+                      className={`relative min-h-[42px] px-3 rounded-full flex items-center ${
+                        collapsed ? 'justify-center' : 'justify-between'
+                      } gap-2.5 text-xs font-medium transition-transform active:scale-95`}
+                    >
+                      {active ? (
+                        <motion.span
+                          layoutId="admin-rail-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                          className="skeuo-dial absolute inset-0.5 rounded-full"
+                        />
+                      ) : null}
+                      <span
+                        className={`relative z-10 flex items-center gap-2.5 min-w-0 ${
+                          active ? 'text-[#0a0a0d] font-bold' : 'text-white/75 hover:text-white'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 shrink-0" />
+                        {!collapsed ? <span className="truncate">{item.label}</span> : null}
+                      </span>
+                      {!collapsed && item.href === '/admin/notifications' && unreadNotifications > 0 ? (
+                        <span className="relative z-10 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-400 text-black">
+                          {unreadNotifications}
+                        </span>
+                      ) : null}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <div className="pt-2 border-t border-white/10">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={handleLogout}
+                title="Sign Out"
+                className="w-full min-h-[40px] px-3 rounded-full bg-white/10 hover:bg-red-500/25 border border-white/15 text-white flex items-center justify-center gap-2 text-xs font-medium cursor-pointer"
+              >
+                <LogOut className="w-4 h-4 shrink-0" />
+                {!collapsed ? <span>Sign Out</span> : null}
+              </motion.button>
+            </div>
+          </div>
+        </motion.aside>
+
+        {/* Machined Recessed Main Dashboard Board */}
+        <motion.main
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="flex-1 min-w-0 skeuo-recessed rounded-[28px] sm:rounded-[34px] p-4 sm:p-6 lg:p-8"
+        >
+          {children}
+        </motion.main>
       </div>
 
-      {/* Mobile Bottom Navigation Bar */}
+      {/* Quick Action Command Popover (Shared by Desktop Bottom '+' & Mobile Center FAB) */}
+      <AnimatePresence>
+        {fabOpen ? (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setFabOpen(false)}
+              className="fixed inset-0 z-40 bg-black/55"
+            />
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 18, scale: 0.92 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 26 }}
+              className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 w-[min(92vw,420px)] glass-modal rounded-3xl p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+            >
+              <div className="glass-highlight-overlay" />
+              {QUICK_COMMANDS.map((cmd, idx) => {
+                const Icon = cmd.icon;
+                return (
+                  <motion.div
+                    key={cmd.href}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: idx * 0.04 }}
+                  >
+                    <Link
+                      href={cmd.href}
+                      onClick={() => setFabOpen(false)}
+                      className="relative z-10 glass-interactive crystal-sheen rounded-2xl p-3 flex items-center gap-2.5 min-h-[48px] active:scale-95 transition-transform"
+                    >
+                      <span className="skeuo-dial w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <span className="text-xs font-semibold">{cmd.label}</span>
+                    </Link>
+                  </motion.div>
+                );
+              })}
+            </motion.div>
+          </>
+        ) : null}
+      </AnimatePresence>
+
+      {/* Desktop Bottom Floating Skeuomorphic Pill Dock (Matches Bottom Bar in Reference!) */}
+      <nav
+        aria-label="Desktop Admin Command Dock"
+        className="hidden lg:flex fixed bottom-3 left-1/2 -translate-x-1/2 z-40"
+      >
+        <div className="skeuo-bezel rounded-full px-2.5 py-1.5 flex items-center gap-1.5">
+          {desktopBottomTabs.map((tab) => {
+            const active = isActive(tab.href);
+            return (
+              <Link
+                key={tab.href}
+                href={tab.href}
+                className={`relative px-4 py-2 rounded-full text-xs font-medium transition-transform active:scale-95 ${
+                  active ? 'text-[#0a0a0d] font-bold' : 'text-white/75 hover:text-white'
+                }`}
+              >
+                {active ? (
+                  <motion.span
+                    layoutId="admin-bottom-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                    className="skeuo-dial absolute inset-0 rounded-full"
+                  />
+                ) : null}
+                <span className="relative z-10">{tab.label}</span>
+              </Link>
+            );
+          })}
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.1, rotate: 90 }}
+            whileTap={{ scale: 0.88 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 22 }}
+            onClick={() => setFabOpen((o) => !o)}
+            aria-label="Quick Admin Actions"
+            className="skeuo-dial fab-halo w-9 h-9 rounded-full flex items-center justify-center ml-1 cursor-pointer"
+          >
+            <motion.span animate={{ rotate: fabOpen ? 45 : 0 }}>
+              <Plus className="w-4 h-4 stroke-[2.5]" />
+            </motion.span>
+          </motion.button>
+        </div>
+      </nav>
+
+      {/* Mobile Bottom Navigation Bar with BOLD Action-Focused Center FAB */}
       <nav
         aria-label="Mobile Admin Navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 safe-bottom px-2 pb-2"
+        className="lg:hidden fixed bottom-2.5 left-3 right-3 z-50 safe-bottom pointer-events-none"
       >
-        <div className="glass-surface-strong rounded-2xl grid grid-cols-5 p-1">
+        <div className="mx-auto max-w-md skeuo-bezel rounded-[26px] grid grid-cols-5 items-center px-1.5 py-1.5 pointer-events-auto">
           {[
             { href: '/admin', label: 'Home', icon: LayoutDashboard },
             { href: '/admin/bookings', label: 'Bookings', icon: CalendarClock },
-            { href: '/admin/availability', label: 'Schedule', icon: Shield },
-            { href: '/admin/cars', label: 'Fleet', icon: Car },
-            { href: '/admin/notifications', label: 'Alerts', icon: Bell },
           ].map((item) => {
             const Icon = item.icon;
-            const active =
-              item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
+            const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${
-                  active ? 'glass-surface-elevated' : 'text-[var(--text-secondary)]'
-                }`}
+                className="relative min-h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium active:scale-90 transition-transform"
               >
-                <Icon className="w-4 h-4" />
-                <span>{item.label}</span>
+                {active ? (
+                  <motion.span
+                    layoutId="admin-mobile-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                    className="absolute inset-1 rounded-xl bg-white/15 border border-white/25"
+                  />
+                ) : null}
+                <Icon className={`relative z-10 w-4 h-4 ${active ? 'text-white' : 'text-[var(--skeuo-bezel-muted)]'}`} />
+                <span className={`relative z-10 ${active ? 'text-white font-semibold' : 'text-[var(--skeuo-bezel-muted)]'}`}>
+                  {item.label}
+                </span>
+              </Link>
+            );
+          })}
+
+          {/* BOLD Action-Focused Center Admin FAB */}
+          <div className="relative flex items-center justify-center -mt-7">
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.07, y: -2 }}
+              whileTap={{ scale: 0.85 }}
+              transition={{ type: 'spring', stiffness: 460, damping: 22 }}
+              onClick={() => setFabOpen((o) => !o)}
+              aria-label="Quick Admin Command Menu"
+              aria-expanded={fabOpen}
+              className="skeuo-dial fab-halo w-[60px] h-[60px] rounded-full flex flex-col items-center justify-center border-2 border-white/80 cursor-pointer"
+            >
+              <motion.span animate={{ rotate: fabOpen ? 135 : 0 }} transition={{ type: 'spring', stiffness: 420, damping: 24 }}>
+                <Plus className="w-6 h-6 stroke-[2.6]" />
+              </motion.span>
+              <span className="text-[8px] font-extrabold uppercase tracking-wider leading-none">
+                {fabOpen ? 'Close' : 'Action'}
+              </span>
+            </motion.button>
+          </div>
+
+          {[
+            { href: '/admin/cars', label: 'Fleet', icon: Car },
+            { href: '/admin/payments', label: 'Payments', icon: CreditCard },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="relative min-h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium active:scale-90 transition-transform"
+              >
+                {active ? (
+                  <motion.span
+                    layoutId="admin-mobile-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                    className="absolute inset-1 rounded-xl bg-white/15 border border-white/25"
+                  />
+                ) : null}
+                <Icon className={`relative z-10 w-4 h-4 ${active ? 'text-white' : 'text-[var(--skeuo-bezel-muted)]'}`} />
+                <span className={`relative z-10 ${active ? 'text-white font-semibold' : 'text-[var(--skeuo-bezel-muted)]'}`}>
+                  {item.label}
+                </span>
               </Link>
             );
           })}

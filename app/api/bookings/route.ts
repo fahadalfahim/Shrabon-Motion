@@ -22,6 +22,15 @@ const createBookingSchema = z.object({
   drivingLicenseDetails: z.string().max(120).optional(),
   customerNotes: z.string().max(1000).optional(),
   couponCode: z.string().max(40).optional(),
+  mfsPayment: z
+    .object({
+      method: z.enum(['bkash', 'nagad', 'rocket']),
+      paymentCategory: z.enum(['rental', 'security_deposit']).default('rental'),
+      amountBdt: z.coerce.number().positive(),
+      senderPhone: z.string().min(8).max(30),
+      transactionId: z.string().min(4).max(64),
+    })
+    .optional(),
 });
 
 export async function GET(req: NextRequest) {
@@ -82,6 +91,7 @@ export async function POST(req: NextRequest) {
       drivingLicenseDetails: parsed.data.drivingLicenseDetails,
       customerNotes: parsed.data.customerNotes,
       couponCode: parsed.data.couponCode,
+      mfsPayment: parsed.data.mfsPayment,
     });
 
     return NextResponse.json(result, { status: 201 });

@@ -7,6 +7,7 @@ import {
   listPaymentLedger,
   processRefund,
   recordBookingPayment,
+  verifyPendingPayment,
 } from '@/modules/payments/service';
 
 const paymentActionSchema = z.discriminatedUnion('action', [
@@ -14,18 +15,23 @@ const paymentActionSchema = z.discriminatedUnion('action', [
     action: z.literal('record'),
     bookingId: entityIdSchema,
     paymentCategory: z.enum(['rental', 'security_deposit', 'late_fee', 'damage_charge']),
-    method: z.enum(['cash', 'bkash', 'nagad', 'bank_transfer', 'sslcommerz', 'card']),
+    method: z.enum(['cash', 'bkash', 'nagad', 'rocket', 'bank_transfer', 'sslcommerz', 'card']),
     amountBdt: z.coerce.number().positive(),
     referenceNumber: z.string().max(120).optional(),
     notes: z.string().max(500).optional(),
     idempotencyKey: z.string().max(120).optional(),
   }),
   z.object({
+    action: z.literal('verify'),
+    paymentId: entityIdSchema,
+    approve: z.boolean(),
+  }),
+  z.object({
     action: z.literal('refund'),
     paymentId: entityIdSchema,
     amountBdt: z.coerce.number().positive(),
     refundType: z.enum(['security_deposit_return', 'booking_cancellation', 'overpayment', 'adjustment']),
-    method: z.enum(['cash', 'bkash', 'nagad', 'bank_transfer', 'sslcommerz', 'card']),
+    method: z.enum(['cash', 'bkash', 'nagad', 'rocket', 'bank_transfer', 'sslcommerz', 'card']),
     referenceNumber: z.string().max(120).optional(),
     reason: z.string().min(2).max(400),
   }),
@@ -62,6 +68,15 @@ export async function POST(req: NextRequest) {
         idempotencyKey: parsed.data.idempotencyKey,
       });
       return NextResponse.json(result, { status: 201 });
+    }
+
+    if (parsed.data.action === 'verify') {
+      const result = await verifyPendingPayment({
+        paymentId: parsed.data.paymentId,
+        approve: parsed.data.approve,
+        actorId: session.id,
+      });
+      return NextResponse.json(result);
     }
 
     const result = await processRefund({

@@ -7,6 +7,7 @@ import { CrystalButton } from '@/components/glass/CrystalButton';
 import { CrystalBadge, CrystalCard, CrystalModal } from '@/components/glass/CrystalCard';
 import { CrystalField, CrystalInput, CrystalSelect } from '@/components/glass/CrystalInput';
 import type { BookingStatus, BookingSummary, PaymentCategory, PaymentMethod } from '@/types';
+import { PaymentMethodBrandBadge } from '@/components/payments/PaymentMethodIcons';
 
 type AdminBookingRow = BookingSummary & {
   vehicle_name_en: string;
@@ -336,16 +337,25 @@ export default function AdminBookingsPage() {
             </CrystalSelect>
           </CrystalField>
           <CrystalField label="Payment Method">
-            <CrystalSelect
-              value={payMethod}
-              onChange={(e) => setPayMethod(e.target.value as PaymentMethod)}
-            >
-              <option value="cash">Cash</option>
-              <option value="bkash">bKash</option>
-              <option value="nagad">Nagad</option>
-              <option value="bank_transfer">Bank Transfer</option>
-              <option value="card">Card / POS</option>
-            </CrystalSelect>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {(['bkash', 'nagad', 'rocket', 'cash', 'bank_transfer', 'card'] as const).map((methodOption) => {
+                const selected = payMethod === methodOption;
+                return (
+                  <button
+                    key={methodOption}
+                    type="button"
+                    onClick={() => setPayMethod(methodOption)}
+                    className={`crystal-sheen rounded-xl border p-2.5 flex items-center justify-center transition-all cursor-pointer active:scale-95 ${
+                      selected
+                        ? 'glass-surface-elevated border-[var(--glass-border-strong)] ring-1 ring-emerald-400/50'
+                        : 'glass-surface border-[var(--glass-border)] opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    <PaymentMethodBrandBadge method={methodOption} />
+                  </button>
+                );
+              })}
+            </div>
           </CrystalField>
           <CrystalField label="Amount (BDT ৳) *">
             <CrystalInput
@@ -360,7 +370,7 @@ export default function AdminBookingsPage() {
             <CrystalInput
               value={payRef}
               onChange={(e) => setPayRef(e.target.value)}
-              placeholder="e.g. BKASH-TXN-8912"
+              placeholder="e.g. bKash / Nagad / Rocket TrxID"
             />
           </CrystalField>
           <div className="flex justify-end gap-2">

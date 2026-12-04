@@ -1,7 +1,9 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
+import { MotionScrollBar } from '@/components/motion/SkeuoMotionPrimitives';
 import en from '@/locales/en.json';
 import bn from '@/locales/bn.json';
 import type { Locale, ThemeMode } from '@/types';
@@ -140,53 +142,62 @@ export function AppProvider({
   }, [deferredPrompt, isIosSafari, isStandalone]);
 
   return (
-    <AppContext.Provider
-      value={{
-        locale,
-        setLocale,
-        messages: locale === 'bn' ? bn : en,
-        theme,
-        resolvedTheme,
-        setTheme,
-        toast,
-        canInstallAndroid: Boolean(deferredPrompt),
-        isIosSafari,
-        isStandalone,
-        promptInstall,
-        iosGuideOpen,
-        setIosGuideOpen,
-      }}
-    >
-      {children}
-      {/* Pure Crystal Glass Toast Stack */}
-      <div
-        aria-live="polite"
-        className="fixed bottom-4 right-4 z-[90] flex flex-col gap-2 max-w-[calc(100vw-2rem)] sm:max-w-sm safe-bottom pointer-events-none"
+    <MotionConfig reducedMotion="user">
+      <AppContext.Provider
+        value={{
+          locale,
+          setLocale,
+          messages: locale === 'bn' ? bn : en,
+          theme,
+          resolvedTheme,
+          setTheme,
+          toast,
+          canInstallAndroid: Boolean(deferredPrompt),
+          isIosSafari,
+          isStandalone,
+          promptInstall,
+          iosGuideOpen,
+          setIosGuideOpen,
+        }}
       >
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            className="pointer-events-auto glass-modal rounded-2xl px-4 py-3 text-sm transition-all"
-            style={{
-              borderColor:
-                t.variant === 'error'
-                  ? 'var(--status-danger-border)'
-                  : t.variant === 'success'
-                    ? 'var(--status-success-border)'
-                    : 'var(--glass-border-strong)',
-            }}
-          >
-            <div className="glass-highlight-overlay" />
-            <div className="relative z-10 font-semibold">{t.title}</div>
-            {t.description ? (
-              <div className="relative z-10 mt-0.5 text-xs text-[var(--text-secondary)]">
-                {t.description}
-              </div>
-            ) : null}
-          </div>
-        ))}
-      </div>
-    </AppContext.Provider>
+        <MotionScrollBar />
+        {children}
+        {/* Pure Crystal Glass + Skeuomorphic Animated Toast Stack */}
+        <div
+          aria-live="polite"
+          className="fixed bottom-24 lg:bottom-5 right-4 z-[90] flex flex-col gap-2 max-w-[calc(100vw-2rem)] sm:max-w-sm safe-bottom pointer-events-none"
+        >
+          <AnimatePresence>
+            {toasts.map((t) => (
+              <motion.div
+                key={t.id}
+                initial={{ opacity: 0, y: 18, scale: 0.94 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, x: 32, scale: 0.94 }}
+                transition={{ type: 'spring', stiffness: 380, damping: 26 }}
+                className="pointer-events-auto glass-modal crystal-sheen rounded-2xl px-4 py-3 text-sm"
+                style={{
+                  borderColor:
+                    t.variant === 'error'
+                      ? 'var(--status-danger-border)'
+                      : t.variant === 'success'
+                        ? 'var(--status-success-border)'
+                        : 'var(--glass-border-strong)',
+                }}
+              >
+                <div className="glass-highlight-overlay" />
+                <div className="relative z-10 font-semibold">{t.title}</div>
+                {t.description ? (
+                  <div className="relative z-10 mt-0.5 text-xs text-[var(--text-secondary)]">
+                    {t.description}
+                  </div>
+                ) : null}
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+      </AppContext.Provider>
+    </MotionConfig>
   );
 }
 

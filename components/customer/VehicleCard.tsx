@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { Briefcase, Fuel, Gauge, ShieldCheck, Users } from 'lucide-react';
 import { formatDhakaDateTime } from '@/lib/date/dhaka';
 import { useApp } from '@/components/providers/AppProvider';
@@ -39,26 +40,38 @@ export function VehicleCard({
       : '';
 
   return (
-    <CrystalCard interactive className="flex flex-col h-full">
-      {/* Studio Image Frame with Strict 16:9 Ratio */}
-      <Link href={`/cars/${vehicle.slug}${query}`} className="block relative aspect-video w-full overflow-hidden bg-black/40">
-        <img
-          src={primaryImage}
-          alt={name}
-          loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20 pointer-events-none" />
-        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-          <span className="glass-surface-strong rounded-full px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider text-white">
-            {vehicle.category} • {vehicle.year}
-          </span>
-          <CrystalBadge tone={STATUS_TONE[statusKey]}>
-            <span className="w-1.5 h-1.5 rounded-full bg-current" />
-            {statusLabel}
-          </CrystalBadge>
-        </div>
-      </Link>
+    <motion.div
+      initial={{ opacity: 0, y: 18, scale: 0.98 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.08 }}
+      whileHover={{ y: -6, scale: 1.012 }}
+      transition={{ type: 'spring', stiffness: 340, damping: 24 }}
+      className="h-full"
+    >
+      <CrystalCard interactive className="flex flex-col h-full">
+        {/* Studio Image Frame with Strict 16:9 Ratio */}
+        <Link href={`/cars/${vehicle.slug}${query}`} className="block relative aspect-video w-full overflow-hidden bg-black/40 group">
+          <img
+            src={primaryImage}
+            alt={name}
+            loading="lazy"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20 pointer-events-none" />
+          <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+            <span className="skeuo-bezel rounded-full px-2.5 py-1 text-[11px] font-medium uppercase tracking-wider">
+              {vehicle.category} • {vehicle.year}
+            </span>
+            <CrystalBadge tone={STATUS_TONE[statusKey]}>
+              <span
+                className={`w-1.5 h-1.5 rounded-full bg-current ${
+                  statusKey === 'available' ? 'animate-pulse' : ''
+                }`}
+              />
+              {statusLabel}
+            </CrystalBadge>
+          </div>
+        </Link>
 
       {/* Card Body */}
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
@@ -121,7 +134,7 @@ export function VehicleCard({
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[var(--glass-border-subtle)]">
           <Link
             href={`/cars/${vehicle.slug}${query}`}
-            className="glass-interactive min-h-[44px] rounded-xl px-3 flex items-center justify-center text-xs font-medium text-center"
+            className="glass-interactive crystal-sheen min-h-[44px] rounded-xl px-3 flex items-center justify-center text-xs font-medium text-center active:scale-95 transition-transform"
           >
             {messages.cars.viewDetails}
           </Link>
@@ -140,7 +153,7 @@ export function VehicleCard({
                 color: 'var(--cta-primary-text)',
                 borderColor: 'var(--cta-primary-border)',
               }}
-              className="min-h-[44px] rounded-xl border px-3 flex items-center justify-center text-xs font-semibold text-center"
+              className="crystal-sheen min-h-[44px] rounded-xl border px-3 flex items-center justify-center text-xs font-semibold text-center transition-all hover:-translate-y-0.5 active:scale-95"
             >
               {messages.cars.bookVehicle}
             </Link>
@@ -148,5 +161,6 @@ export function VehicleCard({
         </div>
       </div>
     </CrystalCard>
+    </motion.div>
   );
 }

@@ -13,6 +13,7 @@ import {
 } from '@/modules/availability/service';
 import { calculateServerSidePrice } from '@/modules/pricing/calculator';
 import { dispatchAdminNotification } from '@/modules/notifications/dispatcher';
+import { submitGuestMfsPayment } from '@/modules/payments/service';
 import type { BookingStatus, BookingSummary } from '@/types';
 
 export interface CreateGuestBookingInput {
@@ -29,6 +30,13 @@ export interface CreateGuestBookingInput {
   drivingLicenseDetails?: string;
   customerNotes?: string;
   couponCode?: string;
+  mfsPayment?: {
+    method: 'bkash' | 'nagad' | 'rocket';
+    paymentCategory?: 'rental' | 'security_deposit';
+    amountBdt: number;
+    senderPhone: string;
+    transactionId: string;
+  };
 }
 
 export async function submitGuestBooking(input: CreateGuestBookingInput): Promise<{
@@ -119,6 +127,17 @@ export async function submitGuestBooking(input: CreateGuestBookingInput): Promis
     await dbQuery(`UPDATE coupons SET used_count = used_count + 1 WHERE code = $1`, [
       priceBreakdown.coupon_code,
     ]);
+  }
+
+  if (input.mfsPayment) {
+    await submitGuestMfsPayment({
+      bookingId: created.booking_id,
+      method: input.mfsPayment.method,
+      paymentCategory: input.mfsPayment.paymentCategory || 'rental',
+      amountBdt: input.mfsPayment.amountBdt,
+      senderPhone: input.mfsPayment.senderPhone,
+      transactionId: input.mfsPayment.transactionId,
+    });
   }
 
   // Trigger real server-side admin push notification (never blocks booking return if push provider fails)
@@ -213,12 +232,14 @@ export async function getGuestBookingByTrackingToken(rawToken: string) {
     payment_category: string;
     method: string;
     amount_bdt: number;
+    status: string;
     receipt_number: string;
+    reference_number: string | null;
     paid_at: string;
   }>(
-    `SELECT id, payment_category, method, amount_bdt, receipt_number, paid_at
+    `SELECT id, payment_category, method, amount_bdt, status, receipt_number, reference_number, paid_at
      FROM payments
-     WHERE booking_id = $1 AND status = 'completed'
+     WHERE booking_id = $1 AND status IN ('completed', 'pending')
      ORDER BY paid_at DESC`,
     [row.id]
   );

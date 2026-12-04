@@ -8,6 +8,7 @@ import { ShrabonLogo } from '@/components/navigation/ShrabonLogo';
 import { CrystalButton } from '@/components/glass/CrystalButton';
 import { CrystalCard } from '@/components/glass/CrystalCard';
 import { CrystalField, CrystalInput } from '@/components/glass/CrystalInput';
+import { MotionReveal } from '@/components/motion/SkeuoMotionPrimitives';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -44,15 +45,18 @@ export default function AdminLoginPage() {
   return (
     <div className="min-h-dvh flex flex-col items-center justify-center p-4 safe-top safe-bottom">
       <div className="w-full max-w-md space-y-4">
-        <Link
-          href="/"
-          className="glass-interactive inline-flex items-center gap-2 min-h-[40px] px-3.5 rounded-xl text-xs font-medium"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Customer Website</span>
-        </Link>
+        <MotionReveal>
+          <Link
+            href="/"
+            className="glass-interactive crystal-sheen inline-flex items-center gap-2 min-h-[40px] px-3.5 rounded-xl text-xs font-medium transition-transform hover:-translate-y-0.5 active:scale-95"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Customer Website</span>
+          </Link>
+        </MotionReveal>
 
-        <CrystalCard elevated className="p-6 sm:p-8 space-y-6">
+        <MotionReveal delay={0.06}>
+          <CrystalCard elevated className="p-6 sm:p-8 space-y-6">
           <div className="space-y-2">
             <ShrabonLogo brandName="Shrabon Motion" />
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight pt-2">
@@ -110,6 +114,7 @@ export default function AdminLoginPage() {
             <span>Seed initial staff credentials using `npm run db:seed` with `ADMIN_BOOTSTRAP_EMAIL`.</span>
           </div>
         </CrystalCard>
+        </MotionReveal>
       </div>
     </div>
   );

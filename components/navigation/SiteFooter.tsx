@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Smartphone } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
 import { ShrabonLogo } from '@/components/navigation/ShrabonLogo';
+import { BkashLogo, NagadLogo, RocketLogo } from '@/components/payments/PaymentMethodIcons';
 
 export function SiteFooter({
   brandName = 'Shrabon Motion',
@@ -20,7 +21,7 @@ export function SiteFooter({
   const { messages, setIosGuideOpen, canInstallAndroid, promptInstall } = useApp();
 
   return (
-    <footer className="mt-16 px-3 sm:px-6 pb-8 safe-bottom">
+    <footer className="mt-16 px-3 sm:px-6 pb-28 lg:pb-10 safe-bottom">
       <div className="mx-auto max-w-7xl glass-surface rounded-3xl p-6 sm:p-8">
         <div className="glass-highlight-overlay" />
         <div className="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -32,6 +33,11 @@ export function SiteFooter({
             <p className="text-xs text-[var(--text-muted)]">
               BDT (৳) • Bangladesh Luxury &amp; Executive Car Rental
             </p>
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <BkashLogo className="h-6" />
+              <NagadLogo className="h-6" />
+              <RocketLogo className="h-6" />
+            </div>
           </div>
 
           <div className="space-y-2.5">

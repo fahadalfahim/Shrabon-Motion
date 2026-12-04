@@ -17,6 +17,12 @@ import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
 import { VehicleCard } from '@/components/customer/VehicleCard';
 import { AvailabilitySearchBar } from '@/components/customer/AvailabilitySearchBar';
 import { FaqAccordion } from '@/components/customer/FaqAccordion';
+import {
+  MotionReveal,
+  MotionStaggerGrid,
+  MotionStaggerItem,
+} from '@/components/motion/SkeuoMotionPrimitives';
+import { BkashLogo, NagadLogo, RocketLogo } from '@/components/payments/PaymentMethodIcons';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,7 +67,7 @@ export default async function HomePage() {
                       color: 'var(--cta-primary-text)',
                       borderColor: 'var(--cta-primary-border)',
                     }}
-                    className="min-h-[48px] px-6 rounded-xl border inline-flex items-center justify-center gap-2 text-sm font-semibold"
+                    className="crystal-sheen min-h-[48px] px-6 rounded-xl border inline-flex items-center justify-center gap-2 text-sm font-semibold transition-transform hover:-translate-y-0.5 active:scale-95"
                   >
                     <span>{cms.hero.primaryCta}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -70,18 +76,31 @@ export default async function HomePage() {
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="glass-interactive min-h-[48px] px-5 rounded-xl inline-flex items-center justify-center gap-2 text-sm font-medium"
+                    className="glass-interactive crystal-sheen min-h-[48px] px-5 rounded-xl inline-flex items-center justify-center gap-2 text-sm font-medium transition-transform hover:-translate-y-0.5 active:scale-95"
                   >
                     <MessageCircle className="w-4 h-4" />
                     <span>{t.nav.whatsapp}</span>
                   </a>
                 </div>
 
+                {/* MFS Trust Strip */}
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <span className="text-[11px] uppercase tracking-wider text-[var(--text-muted)] mr-1">
+                    {locale === 'bn' ? 'সহজ পেমেন্ট:' : 'MFS Ready:'}
+                  </span>
+                  <BkashLogo className="h-6 scale-95" />
+                  <NagadLogo className="h-6 scale-95" />
+                  <RocketLogo className="h-6 scale-95" />
+                </div>
+
                 {/* Live Crystal Stats Strip */}
                 {cms.hero.stats.length > 0 ? (
-                  <div className="grid grid-cols-3 gap-2.5 sm:gap-4 pt-3">
+                  <div className="grid grid-cols-3 gap-2.5 sm:gap-4 pt-2">
                     {cms.hero.stats.map((st, idx) => (
-                      <div key={idx} className="glass-surface rounded-2xl p-3 sm:p-4">
+                      <div
+                        key={idx}
+                        className="glass-surface crystal-sheen rounded-2xl p-3 sm:p-4 transition-transform hover:-translate-y-0.5"
+                      >
                         <div className="text-lg sm:text-2xl font-bold tracking-tight">
                           {st.value}
                         </div>
@@ -133,23 +152,25 @@ export default async function HomePage() {
       {/* 2. FEATURED VEHICLES */}
       <section className="px-3 sm:px-6">
         <div className="mx-auto max-w-7xl space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-1.5">
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                {t.home.featuredTitle}
-              </h2>
-              <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
-                {t.home.featuredSubtitle}
-              </p>
+          <MotionReveal>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                  {t.home.featuredTitle}
+                </h2>
+                <p className="text-sm text-[var(--text-secondary)] max-w-2xl">
+                  {t.home.featuredSubtitle}
+                </p>
+              </div>
+              <Link
+                href="/cars"
+                className="glass-interactive crystal-sheen min-h-[44px] px-4 rounded-xl inline-flex items-center gap-2 text-xs sm:text-sm font-medium self-start sm:self-auto transition-transform hover:-translate-y-0.5 active:scale-95"
+              >
+                <span>{t.home.viewAllFleet}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
-            <Link
-              href="/cars"
-              className="glass-interactive min-h-[44px] px-4 rounded-xl inline-flex items-center gap-2 text-xs sm:text-sm font-medium self-start sm:self-auto"
-            >
-              <span>{t.home.viewAllFleet}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+          </MotionReveal>
 
           {!cms.configured ? (
             <CrystalCard className="p-6 text-sm text-[var(--status-warning-text)]">
@@ -157,11 +178,13 @@ export default async function HomePage() {
               `npm run db:migrate && npm run db:seed`.
             </CrystalCard>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+            <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
               {displayFleet.map((vehicle) => (
-                <VehicleCard key={vehicle.id} vehicle={vehicle} />
+                <MotionStaggerItem key={vehicle.id}>
+                  <VehicleCard vehicle={vehicle} />
+                </MotionStaggerItem>
               ))}
-            </div>
+            </MotionStaggerGrid>
           )}
         </div>
       </section>
@@ -175,7 +198,7 @@ export default async function HomePage() {
             </h2>
             <p className="text-sm text-[var(--text-secondary)]">{t.home.processSubtitle}</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <MotionStaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               { n: '01', title: t.home.step1Title, desc: t.home.step1Desc, icon: Sparkles },
               { n: '02', title: t.home.step2Title, desc: t.home.step2Desc, icon: CalendarCheck },
@@ -184,21 +207,23 @@ export default async function HomePage() {
             ].map((step) => {
               const Icon = step.icon;
               return (
-                <CrystalCard key={step.n} elevated className="p-5 sm:p-6 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono tracking-widest text-[var(--text-muted)]">
-                      STEP {step.n}
-                    </span>
-                    <Icon className="w-4 h-4 text-[var(--text-secondary)]" />
-                  </div>
-                  <h3 className="text-base font-semibold">{step.title}</h3>
-                  <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-                    {step.desc}
-                  </p>
-                </CrystalCard>
+                <MotionStaggerItem key={step.n}>
+                  <CrystalCard elevated interactive className="p-5 sm:p-6 space-y-3 h-full">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-mono tracking-widest text-[var(--text-muted)]">
+                        STEP {step.n}
+                      </span>
+                      <Icon className="w-4 h-4 text-[var(--text-secondary)]" />
+                    </div>
+                    <h3 className="text-base font-semibold">{step.title}</h3>
+                    <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                      {step.desc}
+                    </p>
+                  </CrystalCard>
+                </MotionStaggerItem>
               );
             })}
-          </div>
+          </MotionStaggerGrid>
         </div>
       </section>
 
@@ -211,21 +236,23 @@ export default async function HomePage() {
             </h2>
             <p className="text-sm text-[var(--text-secondary)]">{cms.about.subtitle}</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {cms.about.pillars.map((pillar, idx) => (
-              <CrystalCard key={idx} className="p-5 sm:p-6 flex items-start gap-4">
-                <div className="glass-surface-elevated w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
-                  <Shield className="w-4 h-4" />
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-base font-semibold">{pillar.title}</h3>
-                  <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
-                    {pillar.desc}
-                  </p>
-                </div>
-              </CrystalCard>
+              <MotionStaggerItem key={idx}>
+                <CrystalCard interactive className="p-5 sm:p-6 flex items-start gap-4 h-full">
+                  <div className="glass-surface-elevated w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+                    <Shield className="w-4 h-4" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-base font-semibold">{pillar.title}</h3>
+                    <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                      {pillar.desc}
+                    </p>
+                  </div>
+                </CrystalCard>
+              </MotionStaggerItem>
             ))}
-          </div>
+          </MotionStaggerGrid>
         </div>
       </section>
 
@@ -236,19 +263,21 @@ export default async function HomePage() {
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
               {t.home.reviewsTitle}
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {cms.about.reviews.map((rev, idx) => (
-                <CrystalCard key={idx} className="p-5 sm:p-6 flex flex-col justify-between gap-4">
-                  <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                    &ldquo;{rev.quote}&rdquo;
-                  </p>
-                  <div className="pt-3 border-t border-[var(--glass-border-subtle)]">
-                    <div className="text-sm font-semibold">{rev.name}</div>
-                    <div className="text-xs text-[var(--text-muted)]">{rev.role}</div>
-                  </div>
-                </CrystalCard>
+                <MotionStaggerItem key={idx}>
+                  <CrystalCard interactive className="p-5 sm:p-6 flex flex-col justify-between gap-4 h-full">
+                    <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                      &ldquo;{rev.quote}&rdquo;
+                    </p>
+                    <div className="pt-3 border-t border-[var(--glass-border-subtle)]">
+                      <div className="text-sm font-semibold">{rev.name}</div>
+                      <div className="text-xs text-[var(--text-muted)]">{rev.role}</div>
+                    </div>
+                  </CrystalCard>
+                </MotionStaggerItem>
               ))}
-            </div>
+            </MotionStaggerGrid>
           </div>
         </section>
       ) : null}
@@ -256,12 +285,13 @@ export default async function HomePage() {
       {/* 6. FAQ + CONTACT CTA */}
       <section className="px-3 sm:px-6">
         <div className="mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 space-y-4">
+          <MotionReveal className="lg:col-span-7 space-y-4">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">{t.home.faqTitle}</h2>
             <FaqAccordion items={cms.faq.items} />
-          </div>
+          </MotionReveal>
 
-          <CrystalCard elevated className="lg:col-span-5 p-6 sm:p-8 space-y-5">
+          <MotionReveal delay={0.08} className="lg:col-span-5">
+          <CrystalCard elevated className="p-6 sm:p-8 space-y-5">
             <CrystalBadge tone="info">{cms.brand.name}</CrystalBadge>
             <h3 className="text-xl sm:text-2xl font-bold tracking-tight">{t.home.ctaTitle}</h3>
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
@@ -272,6 +302,11 @@ export default async function HomePage() {
               <p><strong>Phone:</strong> {cms.brand.phone}</p>
               <p><strong>Hours:</strong> {cms.brand.hours}</p>
             </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <BkashLogo className="h-6 scale-95" />
+              <NagadLogo className="h-6 scale-95" />
+              <RocketLogo className="h-6 scale-95" />
+            </div>
             <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
               <Link
                 href="/cars"
@@ -279,7 +314,7 @@ export default async function HomePage() {
                   backgroundColor: 'var(--cta-primary-bg)',
                   color: 'var(--cta-primary-text)',
                 }}
-                className="min-h-[46px] px-5 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold flex-1"
+                className="crystal-sheen min-h-[46px] px-5 rounded-xl flex items-center justify-center gap-2 text-sm font-semibold flex-1 transition-transform hover:-translate-y-0.5 active:scale-95"
               >
                 <span>{t.home.ctaButton}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -288,13 +323,14 @@ export default async function HomePage() {
                 href={whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="glass-interactive min-h-[46px] px-5 rounded-xl flex items-center justify-center gap-2 text-sm font-medium"
+                className="glass-interactive crystal-sheen min-h-[46px] px-5 rounded-xl flex items-center justify-center gap-2 text-sm font-medium transition-transform hover:-translate-y-0.5 active:scale-95"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>WhatsApp</span>
               </a>
             </div>
           </CrystalCard>
+          </MotionReveal>
         </div>
       </section>
     </div>

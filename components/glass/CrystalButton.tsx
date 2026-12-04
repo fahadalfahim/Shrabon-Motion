@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { motion, type HTMLMotionProps } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 
 export type CrystalButtonVariant =
@@ -10,10 +11,11 @@ export type CrystalButtonVariant =
   | 'ghost'
   | 'destructive';
 
-export interface CrystalButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface CrystalButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'> {
   variant?: CrystalButtonVariant;
   loading?: boolean;
   size?: 'sm' | 'md' | 'lg' | 'icon';
+  children?: React.ReactNode;
 }
 
 export function CrystalButton({
@@ -23,6 +25,7 @@ export function CrystalButton({
   disabled,
   className = '',
   children,
+  style,
   ...props
 }: CrystalButtonProps) {
   const sizeCls =
@@ -34,7 +37,7 @@ export function CrystalButton({
           ? 'min-h-[44px] min-w-[44px] p-2.5'
           : 'min-h-[44px] px-4.5 text-sm';
 
-  const variantStyle: React.CSSProperties =
+  const variantStyle: HTMLMotionProps<'button'>['style'] =
     variant === 'primary'
       ? {
           backgroundColor: 'var(--cta-primary-bg)',
@@ -43,6 +46,7 @@ export function CrystalButton({
           boxShadow: 'var(--glass-shadow-sm)',
           backdropFilter: 'none',
           WebkitBackdropFilter: 'none',
+          ...style,
         }
       : variant === 'destructive'
         ? {
@@ -51,6 +55,7 @@ export function CrystalButton({
             borderColor: 'var(--status-danger-border)',
             backdropFilter: 'none',
             WebkitBackdropFilter: 'none',
+            ...style,
           }
         : variant === 'ghost'
           ? {
@@ -59,6 +64,7 @@ export function CrystalButton({
               borderColor: 'transparent',
               backdropFilter: 'none',
               WebkitBackdropFilter: 'none',
+              ...style,
             }
           : variant === 'outline'
             ? {
@@ -67,26 +73,28 @@ export function CrystalButton({
                 borderColor: 'var(--glass-border-strong)',
                 backdropFilter: 'none',
                 WebkitBackdropFilter: 'none',
+                ...style,
               }
             : {
                 backdropFilter: 'none',
                 WebkitBackdropFilter: 'none',
+                ...style,
               };
 
-  const baseCls =
-    variant === 'secondary'
-      ? 'glass-interactive'
-      : 'transition-transform duration-150 active:scale-[0.985] hover:opacity-95';
+  const baseCls = variant === 'secondary' ? 'glass-interactive' : '';
 
   return (
-    <button
+    <motion.button
+      whileHover={disabled || loading ? undefined : { y: -2, scale: 1.018 }}
+      whileTap={disabled || loading ? undefined : { scale: 0.94, y: 1 }}
+      transition={{ type: 'spring', stiffness: 450, damping: 24 }}
       disabled={disabled || loading}
       style={variantStyle}
-      className={`${baseCls} ${sizeCls} inline-flex items-center justify-center gap-2 rounded-xl border font-medium tracking-tight cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${className}`}
+      className={`${baseCls} ${sizeCls} crystal-sheen inline-flex items-center justify-center gap-2 rounded-xl border font-medium tracking-tight cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${className}`}
       {...props}
     >
       {loading ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : null}
       {children}
-    </button>
+    </motion.button>
   );
 }

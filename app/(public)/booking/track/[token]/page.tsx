@@ -7,6 +7,8 @@ import { getRequestLocale, getMessages } from '@/lib/i18n/server';
 import { loadPublicCms } from '@/lib/cms/public-data';
 import { getGuestBookingByTrackingToken } from '@/modules/bookings/service';
 import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
+import { GuestPaymentSubmitCard } from '@/components/customer/GuestPaymentSubmitCard';
+import { PaymentMethodBrandBadge } from '@/components/payments/PaymentMethodIcons';
 
 export const dynamic = 'force-dynamic';
 
@@ -170,18 +172,23 @@ export default async function GuestBookingTrackPage({
         {data.payments.length > 0 ? (
           <CrystalCard className="p-5 sm:p-6 space-y-4">
             <h2 className="text-base sm:text-lg font-semibold">{t.booking.track.payments}</h2>
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {data.payments.map((p) => (
                 <div
                   key={p.id}
-                  className="glass-surface rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-xs sm:text-sm"
+                  className="glass-surface rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm"
                 >
-                  <div>
-                    <div className="font-semibold">
-                      {p.receipt_number} • {p.method.toUpperCase()}
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2 font-semibold">
+                      <PaymentMethodBrandBadge method={p.method} />
+                      <span>{p.receipt_number}</span>
+                      <CrystalBadge tone={p.status === 'pending' ? 'warning' : 'success'}>
+                        {p.status === 'pending' ? 'Pending Verification' : 'Verified'}
+                      </CrystalBadge>
                     </div>
                     <div className="text-xs text-[var(--text-muted)] capitalize">
                       {p.payment_category.replace('_', ' ')} • {formatDhakaDateTime(p.paid_at)}
+                      {p.reference_number ? ` • Ref: ${p.reference_number}` : ''}
                     </div>
                   </div>
                   <div className="font-bold">৳{p.amount_bdt.toLocaleString()}</div>
@@ -190,6 +197,14 @@ export default async function GuestBookingTrackPage({
             </div>
           </CrystalCard>
         ) : null}
+
+        <GuestPaymentSubmitCard
+          token={token}
+          bookingCode={b.booking_code}
+          balanceDueBdt={balanceDue}
+          securityDepositBdt={b.security_deposit_bdt}
+          bookingStatus={b.status}
+        />
 
         <div className="text-center">
           <Link href="/cars" className="text-xs text-[var(--text-muted)] hover:underline">

@@ -1,4 +1,7 @@
+'use client';
+
 import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 
 export function CrystalCard({
   children,
@@ -19,12 +22,14 @@ export function CrystalCard({
     : elevated
       ? 'glass-surface-elevated'
       : interactive
-        ? 'glass-interactive'
+        ? 'glass-interactive crystal-sheen'
         : 'glass-surface';
 
   return (
     <div
-      className={`${surfaceClass} rounded-2xl overflow-hidden min-w-0 ${className}`}
+      className={`${surfaceClass} rounded-2xl overflow-hidden min-w-0 transition-transform duration-200 ${
+        interactive ? 'hover:-translate-y-1' : ''
+      } ${className}`}
       {...props}
     >
       {specular ? <div className="glass-highlight-overlay" /> : null}
@@ -99,33 +104,46 @@ export function CrystalModal({
   children: React.ReactNode;
   maxWidthClass?: string;
 }) {
-  if (!open) return null;
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-3 sm:p-6 bg-black/55 safe-bottom safe-top"
-      onClick={onClose}
-    >
-      <div
-        className={`glass-modal w-full ${maxWidthClass} rounded-3xl p-5 sm:p-6 max-h-[90dvh] overflow-y-auto`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="glass-highlight-overlay" />
-        <div className="relative z-10 flex items-center justify-between gap-4 pb-4 border-b border-[var(--glass-border-subtle)]">
-          <h2 className="text-base sm:text-lg font-semibold tracking-tight">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="glass-interactive min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center text-sm font-medium"
+    <AnimatePresence>
+      {open ? (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          role="dialog"
+          aria-modal="true"
+          aria-label={title}
+          className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-3 sm:p-6 bg-black/60 safe-bottom safe-top"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 18, scale: 0.95 }}
+            transition={{ type: 'spring', stiffness: 380, damping: 26 }}
+            className={`glass-modal w-full ${maxWidthClass} rounded-3xl p-5 sm:p-6 max-h-[90dvh] overflow-y-auto`}
+            onClick={(e) => e.stopPropagation()}
           >
-            ✕
-          </button>
-        </div>
-        <div className="relative z-10 pt-4">{children}</div>
-      </div>
-    </div>
+            <div className="glass-highlight-overlay" />
+            <div className="relative z-10 flex items-center justify-between gap-4 pb-4 border-b border-[var(--glass-border-subtle)]">
+              <h2 className="text-base sm:text-lg font-semibold tracking-tight">{title}</h2>
+              <motion.button
+                whileHover={{ rotate: 90, scale: 1.06 }}
+                whileTap={{ scale: 0.9 }}
+                type="button"
+                onClick={onClose}
+                aria-label="Close modal"
+                className="skeuo-dial min-h-[40px] min-w-[40px] rounded-full flex items-center justify-center text-sm font-bold cursor-pointer"
+              >
+                ✕
+              </motion.button>
+            </div>
+            <div className="relative z-10 pt-4">{children}</div>
+          </motion.div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
   );
 }

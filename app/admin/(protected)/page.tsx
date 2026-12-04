@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { getAdminDashboardAnalytics } from '@/modules/reports/service';
 import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
+import { MotionStatCard } from '@/components/motion/SkeuoMotionPrimitives';
+import { BkashLogo, NagadLogo, RocketLogo } from '@/components/payments/PaymentMethodIcons';
 import { VehicleRevenueChart } from '@/components/admin/DashboardCharts';
 
 export const dynamic = 'force-dynamic';
@@ -20,18 +22,18 @@ export default async function AdminDashboardPage() {
   const data = await getAdminDashboardAnalytics();
 
   const kpiCards = [
-    { label: 'Total Vehicles', value: String(data.fleetCounts.total) },
-    { label: 'Available Now', value: String(data.fleetCounts.availableNow) },
-    { label: 'Currently Rented', value: String(data.fleetCounts.currentlyRented) },
-    { label: 'Temp. Unavailable', value: String(data.fleetCounts.temporarilyUnavailable) },
-    { label: 'Maintenance', value: String(data.fleetCounts.maintenance) },
-    { label: 'Pending Requests', value: String(data.kpis.pendingRequests) },
-    { label: 'Confirmed Bookings', value: String(data.kpis.confirmedBookings) },
-    { label: 'Active Rentals', value: String(data.kpis.activeRentals) },
-    { label: 'Total Revenue', value: `৳${data.kpis.totalRevenueBdt.toLocaleString()}` },
-    { label: 'Outstanding', value: `৳${data.kpis.outstandingPaymentsBdt.toLocaleString()}` },
-    { label: 'Expenses', value: `৳${data.kpis.totalExpensesBdt.toLocaleString()}` },
-    { label: 'Net Profit', value: `৳${data.kpis.netProfitBdt.toLocaleString()}` },
+    { label: 'Total Vehicles', numericValue: data.fleetCounts.total },
+    { label: 'Available Now', numericValue: data.fleetCounts.availableNow },
+    { label: 'Currently Rented', numericValue: data.fleetCounts.currentlyRented },
+    { label: 'Temp. Unavailable', numericValue: data.fleetCounts.temporarilyUnavailable },
+    { label: 'Maintenance', numericValue: data.fleetCounts.maintenance },
+    { label: 'Pending Requests', numericValue: data.kpis.pendingRequests },
+    { label: 'Confirmed Bookings', numericValue: data.kpis.confirmedBookings },
+    { label: 'Active Rentals', numericValue: data.kpis.activeRentals },
+    { label: 'Total Revenue', numericValue: data.kpis.totalRevenueBdt, prefix: '৳' },
+    { label: 'Outstanding', numericValue: data.kpis.outstandingPaymentsBdt, prefix: '৳' },
+    { label: 'Expenses', numericValue: data.kpis.totalExpensesBdt, prefix: '৳' },
+    { label: 'Net Profit', numericValue: data.kpis.netProfitBdt, prefix: '৳' },
   ];
 
   const utilizationPct =
@@ -82,17 +84,16 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* 12 Core Dashboard KPIs */}
+      {/* 12 Core Dashboard KPIs (Skeuomorphic Animated Stats Cards) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
-        {kpiCards.map((k) => (
-          <CrystalCard key={k.label} elevated className="p-4">
-            <div className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-              {k.label}
-            </div>
-            <div className="text-lg sm:text-xl font-bold tracking-tight mt-1 truncate">
-              {k.value}
-            </div>
-          </CrystalCard>
+        {kpiCards.map((k, idx) => (
+          <MotionStatCard
+            key={k.label}
+            label={k.label}
+            numericValue={k.numericValue}
+            prefix={k.prefix}
+            delay={idx * 0.03}
+          />
         ))}
       </div>
 
@@ -225,12 +226,19 @@ export default async function AdminDashboardPage() {
 
       {/* Quick Nav Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <Link href="/admin/payments" className="glass-interactive rounded-2xl p-4 flex items-center justify-between">
-          <span className="flex items-center gap-2.5 text-sm font-medium">
-            <CreditCard className="w-4 h-4" />
-            <span>Record Cash / bKash / Nagad Payment</span>
-          </span>
-          <ArrowUpRight className="w-4 h-4" />
+        <Link href="/admin/payments" className="glass-interactive crystal-sheen rounded-2xl p-4 flex items-center justify-between gap-2 active:scale-[0.98] transition-transform">
+          <div className="space-y-1.5 min-w-0">
+            <span className="flex items-center gap-2 text-sm font-semibold">
+              <CreditCard className="w-4 h-4 shrink-0" />
+              <span className="truncate">Verify &amp; Record MFS Payments</span>
+            </span>
+            <div className="flex flex-wrap items-center gap-1">
+              <BkashLogo className="h-5 px-1.5" />
+              <NagadLogo className="h-5 px-1.5" />
+              <RocketLogo className="h-5 px-1.5" />
+            </div>
+          </div>
+          <ArrowUpRight className="w-4 h-4 shrink-0" />
         </Link>
         <Link href="/admin/notifications" className="glass-interactive rounded-2xl p-4 flex items-center justify-between">
           <span className="flex items-center gap-2.5 text-sm font-medium">

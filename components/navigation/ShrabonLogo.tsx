@@ -9,7 +9,7 @@ export function ShrabonLogo({
 }) {
   return (
     <span className="inline-flex items-center gap-2.5 select-none">
-      <span className="glass-surface-elevated w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+      <span className="skeuo-dial w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 120 120"
@@ -39,10 +39,10 @@ export function ShrabonLogo({
       </span>
       {!compact ? (
         <span className="flex flex-col leading-none">
-          <span className="text-sm sm:text-base font-semibold tracking-tight text-[var(--text-primary)]">
+          <span className="text-sm sm:text-base font-semibold tracking-tight text-current">
             {brandName}
           </span>
-          <span className="text-[10px] tracking-[0.18em] uppercase text-[var(--text-muted)] mt-0.5">
+          <span className="text-[10px] tracking-[0.18em] uppercase opacity-65 mt-0.5">
             Dhaka • Crystal Fleet
           </span>
         </span>

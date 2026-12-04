@@ -357,7 +357,7 @@ INSERT INTO website_content (section_key, content_en, content_bn) VALUES
     "items": [
       { "q": "Do I need to create an account to book a vehicle?", "a": "No. Shrabon Motion is 100% guest-first. Submit your request with your name, mobile number, and pickup details, and you will receive an unguessable tracking link instantly." },
       { "q": "How is my booking confirmed?", "a": "Once you submit a rental request, our operations desk receives an instant notification, verifies route details, and updates your booking to Confirmed—at which point your vehicle dates are locked." },
-      { "q": "Which payment methods are supported?", "a": "We accept Cash upon handover, bKash, Nagad, Bank Transfer, and verified online card payments in BDT (৳). Security deposits are tracked separately and refunded upon clean return." },
+      { "q": "Which payment methods are supported?", "a": "We accept Cash upon handover, bKash, Nagad, Rocket, Bank Transfer, and verified online card payments in BDT (৳). Security deposits are tracked separately and refunded upon clean return." },
       { "q": "Can I book a vehicle for airport pickup or outside Dhaka?", "a": "Yes. Select Hazrat Shahjalal International Airport pickup or specify your intercity destination in the booking form." }
     ]
   }'::jsonb,
@@ -365,7 +365,7 @@ INSERT INTO website_content (section_key, content_en, content_bn) VALUES
     "items": [
       { "q": "গাড়ি বুক করতে কি অ্যাকাউন্ট খুলতে হবে?", "a": "না। শ্রাবণ মোশন সম্পূর্ণ গেস্ট-ভিত্তিক। আপনার নাম, মোবাইল নম্বর ও পিকআপ তথ্য দিয়ে অনুরোধ জমা দিলেই একটি সুরক্ষিত ট্র্যাকিং লিংক পাবেন।" },
       { "q": "আমার বুকিং কীভাবে নিশ্চিত হবে?", "a": "অনুরোধ জমা দেওয়ার সাথে সাথে আমাদের অপারেশনস টিম তাৎক্ষণিক পুশ নোটিফিকেশন পায়, তথ্য যাচাই করে বুকিং কনফার্ম করে এবং গাড়ির তারিখ লক করে।" },
-      { "q": "কোন কোন পেমেন্ট মাধ্যম গ্রহণযোগ্য?", "a": "হস্তান্তরের সময় নগদ টাকা, বিকাশ, নগদ, ব্যাংক ট্রান্সফার এবং ভেরিফাইড অনলাইন পেমেন্ট (BDT ৳) গ্রহণ করা হয়। সিকিউরিটি ডিপোজিট আলাদাভাবে সংরক্ষিত থাকে।" },
+      { "q": "কোন কোন পেমেন্ট মাধ্যম গ্রহণযোগ্য?", "a": "হস্তান্তরের সময় নগদ টাকা, বিকাশ, নগদ, রকেট, ব্যাংক ট্রান্সফার এবং ভেরিফাইড অনলাইন পেমেন্ট (BDT ৳) গ্রহণ করা হয়। সিকিউরিটি ডিপোজিট আলাদাভাবে সংরক্ষিত থাকে।" },
       { "q": "বিমানবন্দর পিকআপ বা ঢাকার বাইরে কি বুকিং নেওয়া যায়?", "a": "হ্যাঁ। বুকিং ফর্মে বিমানবন্দর পিকআপ নির্বাচন করুন অথবা আপনার গন্তব্যের বিবরণ উল্লেখ করুন।" }
     ]
   }'::jsonb

@@ -1,6 +1,7 @@
 import React from 'react';
 import { SiteHeader } from '@/components/navigation/SiteHeader';
 import { SiteFooter } from '@/components/navigation/SiteFooter';
+import { CustomerMobileDock } from '@/components/navigation/CustomerMobileDock';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { loadPublicCms } from '@/lib/cms/public-data';
 
@@ -24,6 +25,7 @@ export default async function PublicLayout({
         email={cms.brand.email}
         address={cms.brand.address}
       />
+      <CustomerMobileDock whatsappNumber={cms.brand.whatsapp} />
     </div>
   );
 }

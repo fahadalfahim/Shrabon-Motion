@@ -3,6 +3,8 @@ import { toDhakaInputValue } from '@/lib/date/dhaka';
 import { getRequestLocale, getMessages } from '@/lib/i18n/server';
 import { isDatabaseReady } from '@/lib/db/postgres';
 import { listVehicles } from '@/modules/cars/service';
+import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
+import { MotionReveal } from '@/components/motion/SkeuoMotionPrimitives';
 import { FleetCatalogClient } from '@/components/customer/FleetCatalogClient';
 
 export const dynamic = 'force-dynamic';
@@ -31,19 +33,23 @@ export default async function CarsPage({
   return (
     <div className="px-3 sm:px-6 pt-6 sm:pt-10 pb-12">
       <div className="mx-auto max-w-7xl space-y-6">
-        <div className="space-y-1.5">
-          <h1 className="text-2xl sm:text-4xl font-bold tracking-tight">{t.cars.pageTitle}</h1>
-          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl">
-            {t.cars.pageSubtitle}
-          </p>
-        </div>
+        <MotionReveal>
+          <div className="space-y-1.5">
+            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight">{t.cars.pageTitle}</h1>
+            <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-2xl">
+              {t.cars.pageSubtitle}
+            </p>
+          </div>
+        </MotionReveal>
 
-        <FleetCatalogClient
-          initialVehicles={vehicles}
-          initialPickup={toDhakaInputValue(sp.pickup)}
-          initialReturn={toDhakaInputValue(sp.return)}
-          initialOnlyAvailable={onlyAvailable}
-        />
+        <MotionReveal delay={0.08}>
+          <FleetCatalogClient
+            initialVehicles={vehicles}
+            initialPickup={toDhakaInputValue(sp.pickup)}
+            initialReturn={toDhakaInputValue(sp.return)}
+            initialOnlyAvailable={onlyAvailable}
+          />
+        </MotionReveal>
       </div>
     </div>
   );
