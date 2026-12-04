@@ -1,0 +1,79 @@
+import React from 'react';
+import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { getRequestLocale } from '@/lib/i18n/server';
+import { loadPublicCms } from '@/lib/cms/public-data';
+import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
+
+export const dynamic = 'force-dynamic';
+
+export default async function ContactPage() {
+  const locale = await getRequestLocale();
+  const cms = await loadPublicCms(locale);
+  const whatsappHref = `https://wa.me/${cms.brand.whatsapp.replace(/[^\d]/g, '')}`;
+
+  return (
+    <div className="px-3 sm:px-6 pt-8 pb-16">
+      <div className="mx-auto max-w-4xl space-y-6">
+        <div className="space-y-1.5">
+          <CrystalBadge tone="info">{cms.brand.name}</CrystalBadge>
+          <h1 className="text-2xl sm:text-4xl font-bold tracking-tight">
+            {locale === 'bn' ? 'যোগাযোগ ও কনসিয়ার্জ ডেস্ক' : 'Concierge & Dispatch Contact'}
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)]">
+            {locale === 'bn'
+              ? 'সরাসরি কল, হোয়াটসঅ্যাপ কিংবা বনানী অফিসে যোগাযোগ করুন।'
+              : 'Reach our Banani operations hub directly by phone, email, or WhatsApp.'}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <CrystalCard elevated className="p-5 sm:p-6 space-y-2">
+            <Phone className="w-5 h-5" />
+            <div className="text-xs uppercase text-[var(--text-muted)]">Phone</div>
+            <div className="text-lg font-semibold">{cms.brand.phone}</div>
+          </CrystalCard>
+
+          <CrystalCard elevated className="p-5 sm:p-6 space-y-2">
+            <Mail className="w-5 h-5" />
+            <div className="text-xs uppercase text-[var(--text-muted)]">Email</div>
+            <div className="text-lg font-semibold break-all">{cms.brand.email}</div>
+          </CrystalCard>
+
+          <CrystalCard className="p-5 sm:p-6 space-y-2">
+            <MapPin className="w-5 h-5" />
+            <div className="text-xs uppercase text-[var(--text-muted)]">Hub Address</div>
+            <div className="text-sm text-[var(--text-secondary)]">{cms.brand.address}</div>
+          </CrystalCard>
+
+          <CrystalCard className="p-5 sm:p-6 space-y-2">
+            <Clock className="w-5 h-5" />
+            <div className="text-xs uppercase text-[var(--text-muted)]">Operating Hours</div>
+            <div className="text-sm text-[var(--text-secondary)]">{cms.brand.hours}</div>
+          </CrystalCard>
+        </div>
+
+        <CrystalCard elevated className="p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold">Instant WhatsApp Coordination</h2>
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+              Direct dispatch assistance for airport arrivals, corporate packages, and itinerary edits.
+            </p>
+          </div>
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              backgroundColor: 'var(--cta-primary-bg)',
+              color: 'var(--cta-primary-text)',
+            }}
+            className="min-h-[46px] px-5 rounded-xl inline-flex items-center gap-2 text-sm font-semibold shrink-0"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>Message on WhatsApp</span>
+          </a>
+        </CrystalCard>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,148 @@
+{
+  "brand": {
+    "name": "Shrabon Motion",
+    "shortName": "Shrabon",
+    "tagline": "Crystal-Clear Mobility Across Bangladesh",
+    "currency": "BDT"
+  },
+  "nav": {
+    "home": "Home",
+    "fleet": "Fleet",
+    "about": "About",
+    "faq": "FAQ",
+    "policies": "Policies",
+    "contact": "Contact",
+    "admin": "Admin",
+    "bookNow": "Book Now",
+    "whatsapp": "WhatsApp Concierge"
+  },
+  "theme": {
+    "label": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "system": "System"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "bn": "বাংলা"
+  },
+  "home": {
+    "availabilityBarTitle": "Check Live Fleet Availability",
+    "pickupLabel": "Pickup Date & Time",
+    "returnLabel": "Return Date & Time",
+    "checkBtn": "Check Available Vehicles",
+    "featuredTitle": "Curated Executive Fleet",
+    "featuredSubtitle": "Each vehicle undergoes strict pre-trip verification and real-time schedule protection.",
+    "viewAllFleet": "Explore Full Fleet",
+    "processTitle": "Seamless Guest Reservation",
+    "processSubtitle": "Zero accounts. Zero passwords. Reserve with transparent BDT pricing in four simple steps.",
+    "step1Title": "Select Vehicle",
+    "step1Desc": "Compare curated sedans, MPVs, and SUVs with real-time schedule visibility.",
+    "step2Title": "Verify Dates",
+    "step2Desc": "Pick exact pickup and return timestamps validated directly against live locks.",
+    "step3Title": "Submit Request",
+    "step3Desc": "Enter your name, mobile number, and Dhaka or airport pickup details.",
+    "step4Title": "Instant Tracking",
+    "step4Desc": "Receive an unguessable tracking token while our team confirms via push alert.",
+    "whyTitle": "The Pure Transparency Standard",
+    "reviewsTitle": "Client Impressions",
+    "faqTitle": "Frequently Asked Questions",
+    "ctaTitle": "Ready for Refined Travel in Bangladesh?",
+    "ctaSubtitle": "Speak directly with our Banani concierge desk on WhatsApp or reserve online instantly.",
+    "ctaButton": "Reserve a Vehicle"
+  },
+  "cars": {
+    "pageTitle": "Shrabon Motion Fleet",
+    "pageSubtitle": "Individually scheduled vehicles with transparent daily, weekly, and monthly BDT rates.",
+    "searchPlaceholder": "Search model, brand, or specs...",
+    "allCategories": "All Categories",
+    "onlyAvailable": "Available for Selected Dates",
+    "maxPrice": "Max Daily Rate (৳)",
+    "noCarsTitle": "No Cars Available for Your Selected Dates",
+    "noCarsSubtitle": "Every vehicle in our fleet has a confirmed booking, hold, or scheduled maintenance during that window. Try adjusting your pickup or return dates.",
+    "resetFilters": "Reset Filters & Dates",
+    "perDay": "/ day",
+    "perWeek": "/ week",
+    "perMonth": "/ month",
+    "seats": "Seats",
+    "luggage": "Bags",
+    "bookVehicle": "Request Booking",
+    "viewDetails": "Inspect Vehicle",
+    "status": {
+      "available": "Available",
+      "rented": "Currently Rented",
+      "temporarily_unavailable": "Temporarily Unavailable",
+      "maintenance": "In Maintenance",
+      "pending_hold": "Active Hold",
+      "archived": "Archived"
+    }
+  },
+  "booking": {
+    "title": "Reserve Vehicle",
+    "guestBadge": "Guest Booking — No Account Required",
+    "stepDates": "1. Schedule & Availability",
+    "stepDetails": "2. Guest Details",
+    "stepReview": "3. Price Review & Submit",
+    "availableMsg": "Vehicle is available for your exact interval.",
+    "unavailableMsg": "Selected interval conflicts with existing schedule.",
+    "fullName": "Full Name",
+    "mobileNumber": "Mobile Number (Bangladesh)",
+    "emailOptional": "Email Address (Optional)",
+    "pickupLocation": "Pickup Location",
+    "dropoffLocation": "Drop-off Location (Optional)",
+    "deliveryPreference": "Handover Preference",
+    "driveMode": "Service Mode",
+    "withDriver": "Chauffeur Assisted",
+    "selfDrive": "Self Drive (Subject to Verification)",
+    "licenseDetails": "Driving License Number (Optional)",
+    "couponCode": "Promo / Coupon Code",
+    "notes": "Special Instructions / Flight Number",
+    "submitRequest": "Submit Rental Request",
+    "submitting": "Securing Database Reservation...",
+    "breakdown": {
+      "rentalSubtotal": "Rental Subtotal",
+      "seasonal": "Seasonal / Tier Adjustment",
+      "delivery": "Delivery / Airport Handover",
+      "discount": "Coupon Discount",
+      "estimatedTotal": "Estimated Rental Total",
+      "securityDeposit": "Refundable Security Deposit (Tracked Separately)"
+    },
+    "success": {
+      "title": "Rental Request Persisted",
+      "subtitle": "Your request is safely recorded in the Shrabon Motion ledger and our admin team has been alerted.",
+      "bookingId": "Booking ID",
+      "statusPending": "Pending Review",
+      "holdNotice": "Temporary Hold Active Until",
+      "trackButton": "Open Private Tracking Link",
+      "copyLink": "Copy Tracking Link",
+      "whatsappButton": "Confirm via WhatsApp",
+      "nextStepsTitle": "What Happens Next",
+      "nextSteps": [
+        "Our Banani operations desk received an immediate push notification.",
+        "We verify route and handover details and contact you on your mobile number.",
+        "Once marked Confirmed, your vehicle dates are permanently locked."
+      ]
+    },
+    "track": {
+      "title": "Private Guest Booking Tracker",
+      "protectedNote": "Protected by cryptographic guest token — zero personal account required.",
+      "timeline": "Status Timeline",
+      "agreement": "Rental Agreement Snapshot",
+      "payments": "Payment Summary"
+    }
+  },
+  "pwa": {
+    "installTitle": "Install Shrabon Motion App",
+    "installSubtitle": "Crystal-clear booking and instant fleet status right from your Home Screen.",
+    "installAndroid": "Install App",
+    "iosGuideTitle": "Add Shrabon Motion to iPhone Home Screen",
+    "iosSteps": [
+      "Open Shrabon Motion in Safari.",
+      "Tap the Share button at the bottom bar.",
+      "Scroll and tap \"Add to Home Screen\".",
+      "Confirm the name \"Shrabon\" and tap Add.",
+      "Launch from your Home Screen for full-screen standalone mode and Web Push support."
+    ]
+  }
+}

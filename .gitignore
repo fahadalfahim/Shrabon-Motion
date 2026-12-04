@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js
+.next/
+out/
+build/
+dist/
+
+# Environment & Secrets
+.env
+.env*.local
+!.env.example
+
+# Local development database & test artifacts
+.shrabon-dev/
+coverage/
+test-results/
+playwright-report/
+.vercel
+
+# Logs & OS
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+next-env.d.ts

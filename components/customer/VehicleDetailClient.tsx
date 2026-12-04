@@ -1,0 +1,312 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import {
+  ArrowRight,
+  CalendarCheck,
+  Check,
+  CheckCircle2,
+  ShieldAlert,
+  ShieldCheck,
+} from 'lucide-react';
+import { useApp } from '@/components/providers/AppProvider';
+import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
+import { CrystalField, CrystalInput } from '@/components/glass/CrystalInput';
+import type { AvailabilityCheckResult, PriceBreakdown, Vehicle } from '@/types';
+
+function defaultInput(hoursAhead: number): string {
+  const d = new Date(Date.now() + hoursAhead * 3600 * 1000);
+  d.setMinutes(0, 0, 0);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:00`;
+}
+
+export function VehicleDetailClient({
+  vehicle,
+  initialPickup,
+  initialReturn,
+}: {
+  vehicle: Vehicle;
+  initialPickup?: string;
+  initialReturn?: string;
+}) {
+  const { locale, messages } = useApp();
+  const images = vehicle.images?.length
+    ? vehicle.images
+    : [{ id: 'fallback', vehicle_id: vehicle.id, url: '/images/cars/axio-main.webp', is_primary: true, sort_order: 1 }];
+  const [activeImg, setActiveImg] = useState(images[0].url);
+  const [pickup, setPickup] = useState(initialPickup || defaultInput(3));
+  const [ret, setRet] = useState(initialReturn || defaultInput(27));
+  const [avail, setAvail] = useState<AvailabilityCheckResult | null>(null);
+  const [quote, setQuote] = useState<PriceBreakdown | null>(null);
+  const [checking, setChecking] = useState(false);
+
+  const name = locale === 'bn' ? vehicle.name_bn : vehicle.name_en;
+  const description = locale === 'bn' ? vehicle.description_bn : vehicle.description_en;
+  const terms = locale === 'bn' ? vehicle.terms_bn : vehicle.terms_en;
+  const features = locale === 'bn' ? vehicle.features_bn : vehicle.features_en;
+
+  useEffect(() => {
+    let cancelled = false;
+    const run = async () => {
+      if (!pickup || !ret) return;
+      setChecking(true);
+      try {
+        const res = await fetch('/api/availability/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            vehicleId: vehicle.id,
+            pickupDatetime: new Date(pickup).toISOString(),
+            returnDatetime: new Date(ret).toISOString(),
+            deliveryPreference: 'pickup_hub',
+            driveMode: 'with_driver',
+          }),
+        });
+        if (!cancelled && res.ok) {
+          const data = (await res.json()) as {
+            availability: AvailabilityCheckResult;
+            price: PriceBreakdown | null;
+          };
+          setAvail(data.availability);
+          setQuote(data.price);
+        }
+      } finally {
+        if (!cancelled) setChecking(false);
+      }
+    };
+    run();
+    return () => {
+      cancelled = true;
+    };
+  }, [vehicle.id, pickup, ret]);
+
+  const bookingHref = `/booking/${vehicle.id}?pickup=${encodeURIComponent(
+    new Date(pickup).toISOString()
+  )}&return=${encodeURIComponent(new Date(ret).toISOString())}`;
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      {/* Left: Studio Gallery + Description + Features + Terms */}
+      <div className="lg:col-span-7 space-y-6 min-w-0">
+        <CrystalCard elevated className="p-3 sm:p-4 space-y-3">
+          <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-black/50">
+            <img src={activeImg} alt={name} className="w-full h-full object-cover" />
+          </div>
+          {images.length > 1 ? (
+            <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
+              {images.map((img) => (
+                <button
+                  key={img.id}
+                  type="button"
+                  onClick={() => setActiveImg(img.url)}
+                  className={`aspect-video rounded-lg overflow-hidden border transition-all cursor-pointer ${
+                    activeImg === img.url
+                      ? 'border-[var(--cta-primary-border)] ring-2 ring-[var(--focus-ring)]'
+                      : 'border-[var(--glass-border-subtle)] opacity-75 hover:opacity-100'
+                  }`}
+                >
+                  <img src={img.url} alt={name} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </CrystalCard>
+
+        <CrystalCard className="p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span className="text-xs uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                {vehicle.brand} • {vehicle.category} • {vehicle.year}
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1">{name}</h1>
+            </div>
+            <CrystalBadge tone={vehicle.effective_status === 'available' ? 'success' : 'warning'}>
+              {messages.cars.status[vehicle.effective_status || 'available']}
+            </CrystalBadge>
+          </div>
+          <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+            {description}
+          </p>
+
+          {/* Specs Grid */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+            <div className="glass-surface rounded-xl p-3">
+              <div className="text-[11px] uppercase text-[var(--text-muted)]">Transmission</div>
+              <div className="text-sm font-semibold uppercase mt-0.5">{vehicle.transmission}</div>
+            </div>
+            <div className="glass-surface rounded-xl p-3">
+              <div className="text-[11px] uppercase text-[var(--text-muted)]">Fuel / Power</div>
+              <div className="text-sm font-semibold capitalize mt-0.5">{vehicle.fuel_type}</div>
+            </div>
+            <div className="glass-surface rounded-xl p-3">
+              <div className="text-[11px] uppercase text-[var(--text-muted)]">Seating &amp; Luggage</div>
+              <div className="text-sm font-semibold mt-0.5">
+                {vehicle.seats} Seats • {vehicle.luggage_capacity} Bags
+              </div>
+            </div>
+            {Object.entries(vehicle.specs || {}).map(([k, v]) => (
+              <div key={k} className="glass-surface rounded-xl p-3">
+                <div className="text-[11px] uppercase text-[var(--text-muted)]">{k}</div>
+                <div className="text-sm font-semibold mt-0.5">{v}</div>
+              </div>
+            ))}
+          </div>
+        </CrystalCard>
+
+        <CrystalCard className="p-5 sm:p-6 space-y-4">
+          <h2 className="text-base sm:text-lg font-semibold">
+            {locale === 'bn' ? 'গাড়ির সুবিধাসমূহ' : 'Equipped Features'}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {(features || []).map((f, i) => (
+              <div key={i} className="glass-surface rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 text-sm">
+                <Check className="w-4 h-4 shrink-0 text-[var(--status-success-text)]" />
+                <span>{f}</span>
+              </div>
+            ))}
+          </div>
+          {terms ? (
+            <div className="pt-3 border-t border-[var(--glass-border-subtle)] space-y-1">
+              <h3 className="text-xs uppercase tracking-wider text-[var(--text-muted)] font-semibold">
+                {locale === 'bn' ? 'ভাড়ার শর্তাবলি' : 'Rental Terms'}
+              </h3>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
+                {terms}
+              </p>
+            </div>
+          ) : null}
+        </CrystalCard>
+      </div>
+
+      {/* Right: Pricing Matrix & Live Availability Checker */}
+      <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-24 min-w-0">
+        <CrystalCard elevated className="p-5 sm:p-6 space-y-4">
+          <h2 className="text-base sm:text-lg font-semibold">
+            {locale === 'bn' ? 'ভাড়ার হার (BDT ৳)' : 'Transparent Rate Structure (BDT)'}
+          </h2>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="glass-surface rounded-xl p-3">
+              <div className="text-[11px] uppercase text-[var(--text-muted)]">Daily</div>
+              <div className="text-lg font-bold">৳{vehicle.base_daily_rate_bdt.toLocaleString()}</div>
+            </div>
+            <div className="glass-surface rounded-xl p-3">
+              <div className="text-[11px] uppercase text-[var(--text-muted)]">Weekly</div>
+              <div className="text-lg font-bold">
+                ৳{(vehicle.weekly_rate_bdt ?? vehicle.base_daily_rate_bdt * 6.5).toLocaleString()}
+              </div>
+            </div>
+            <div className="glass-surface rounded-xl p-3">
+              <div className="text-[11px] uppercase text-[var(--text-muted)]">Monthly</div>
+              <div className="text-lg font-bold">
+                ৳{(vehicle.monthly_rate_bdt ?? vehicle.base_daily_rate_bdt * 24).toLocaleString()}
+              </div>
+            </div>
+            <div className="glass-surface rounded-xl p-3">
+              <div className="text-[11px] uppercase text-[var(--text-muted)]">Security Deposit</div>
+              <div className="text-lg font-bold">৳{vehicle.security_deposit_bdt.toLocaleString()}</div>
+            </div>
+          </div>
+
+          {/* Live [pickup, return) Schedule Validator */}
+          <div className="pt-3 border-t border-[var(--glass-border-subtle)] space-y-3">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <CalendarCheck className="w-4 h-4" />
+              <span>{locale === 'bn' ? 'প্রাপ্যতা ও মূল্য যাচাই' : 'Live Schedule & Quote Check'}</span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+              <CrystalField label={messages.home.pickupLabel}>
+                <CrystalInput
+                  type="datetime-local"
+                  value={pickup}
+                  onChange={(e) => setPickup(e.target.value)}
+                />
+              </CrystalField>
+              <CrystalField label={messages.home.returnLabel}>
+                <CrystalInput
+                  type="datetime-local"
+                  value={ret}
+                  onChange={(e) => setRet(e.target.value)}
+                />
+              </CrystalField>
+            </div>
+
+            {checking ? (
+              <div className="text-xs text-[var(--text-muted)]">Checking database locks...</div>
+            ) : avail ? (
+              avail.available ? (
+                <div
+                  style={{
+                    backgroundColor: 'var(--status-success-bg)',
+                    borderColor: 'var(--status-success-border)',
+                    color: 'var(--status-success-text)',
+                  }}
+                  className="rounded-xl border p-3 text-xs space-y-1"
+                >
+                  <div className="flex items-center gap-2 font-semibold">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>{messages.booking.availableMsg}</span>
+                  </div>
+                  {quote ? (
+                    <div className="text-[var(--text-primary)] pt-1">
+                      Estimated Rental: <strong>৳{quote.rental_total_bdt.toLocaleString()}</strong>{' '}
+                      ({quote.duration_days} day{quote.duration_days > 1 ? 's' : ''}
+                      {quote.extra_hours > 0 ? ` + ${quote.extra_hours}h` : ''})
+                    </div>
+                  ) : null}
+                </div>
+              ) : (
+                <div
+                  style={{
+                    backgroundColor: 'var(--status-danger-bg)',
+                    borderColor: 'var(--status-danger-border)',
+                    color: 'var(--status-danger-text)',
+                  }}
+                  className="rounded-xl border p-3 text-xs space-y-1"
+                >
+                  <div className="flex items-center gap-2 font-semibold">
+                    <ShieldAlert className="w-4 h-4 shrink-0" />
+                    <span>{messages.booking.unavailableMsg}</span>
+                  </div>
+                  <div>{avail.reason}</div>
+                  {avail.conflict_until ? (
+                    <div>Available after: {new Date(avail.conflict_until).toLocaleString()}</div>
+                  ) : null}
+                </div>
+              )
+            ) : null}
+
+            {avail?.available ? (
+              <Link
+                href={bookingHref}
+                style={{
+                  backgroundColor: 'var(--cta-primary-bg)',
+                  color: 'var(--cta-primary-text)',
+                  borderColor: 'var(--cta-primary-border)',
+                }}
+                className="w-full min-h-[48px] rounded-xl border flex items-center justify-center gap-2 text-sm font-semibold"
+              >
+                <span>{messages.cars.bookVehicle}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                disabled
+                className="glass-surface w-full min-h-[48px] rounded-xl flex items-center justify-center text-sm font-medium opacity-50 cursor-not-allowed"
+              >
+                {locale === 'bn' ? 'অন্য তারিখ নির্বাচন করুন' : 'Select Available Dates to Book'}
+              </button>
+            )}
+
+            <div className="flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+              <span>{messages.booking.guestBadge}</span>
+            </div>
+          </div>
+        </CrystalCard>
+      </div>
+    </div>
+  );
+}

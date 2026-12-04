@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="sm-rim" x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#D4D4D8" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.85" />
+    </linearGradient>
+    <linearGradient id="sm-facet" x1="20" y1="20" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.14" />
+    </linearGradient>
+  </defs>
+  <!-- Outer Crystal Crest -->
+  <path
+    d="M60 10L104 34V86L60 110L16 86V34L60 10Z"
+    fill="url(#sm-facet)"
+    stroke="url(#sm-rim)"
+    stroke-width="2.5"
+    stroke-linejoin="round"
+  />
+  <!-- Inner Precision Facet -->
+  <path
+    d="M60 20L95 39.5V80.5L60 100L25 80.5V39.5L60 20Z"
+    stroke="#FFFFFF"
+    stroke-opacity="0.24"
+    stroke-width="1.2"
+    stroke-linejoin="round"
+  />
+  <!-- Abstract Automotive Horizon + S/M Prism Monogram -->
+  <path
+    d="M36 47L60 34L84 47L69 57H47L36 47Z"
+    fill="#FFFFFF"
+    fill-opacity="0.92"
+  />
+  <path
+    d="M36 73L51 63H73L84 73L60 86L36 73Z"
+    fill="#FFFFFF"
+    fill-opacity="0.92"
+  />
+  <path
+    d="M42 60H78"
+    stroke="#FFFFFF"
+    stroke-width="3"
+    stroke-linecap="round"
+  />
+</svg>

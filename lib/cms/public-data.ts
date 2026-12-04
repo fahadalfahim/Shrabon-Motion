@@ -1,0 +1,141 @@
+import { isDatabaseConfigured } from '@/lib/db/postgres';
+import { getAllWebsiteContent } from '@/modules/cms/service';
+import type { Locale } from '@/types';
+
+export interface PublicCmsBundle {
+  configured: boolean;
+  brand: {
+    name: string;
+    shortName: string;
+    tagline: string;
+    phone: string;
+    whatsapp: string;
+    email: string;
+    address: string;
+    hours: string;
+  };
+  hero: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    primaryCta: string;
+    secondaryCta: string;
+    heroImage: string;
+    stats: Array<{ label: string; value: string }>;
+  };
+  about: {
+    title: string;
+    subtitle: string;
+    story: string;
+    pillars: Array<{ title: string; desc: string }>;
+    reviews: Array<{ name: string; role: string; quote: string }>;
+  };
+  faq: {
+    items: Array<{ q: string; a: string }>;
+  };
+  policies: {
+    termsTitle: string;
+    termsBody: string;
+    privacyTitle: string;
+    privacyBody: string;
+  };
+  bookingSettings: {
+    requireEmail: boolean;
+    requireDrivingLicense: boolean;
+    enableCouponField: boolean;
+    enableDeliveryChoice: boolean;
+    enableSelfDriveOption: boolean;
+    defaultPickupLocations: string[];
+  };
+}
+
+export async function loadPublicCms(locale: Locale): Promise<PublicCmsBundle> {
+  if (!isDatabaseConfigured()) {
+    return {
+      configured: false,
+      brand: {
+        name: 'Shrabon Motion',
+        shortName: 'Shrabon',
+        tagline: 'Premium Car Rental Platform — Database Setup Required',
+        phone: '+880 1700-000000',
+        whatsapp: '+8801700000000',
+        email: 'concierge@shrabonmotion.com',
+        address: 'Dhaka, Bangladesh',
+        hours: 'Daily 07:00 AM – 11:30 PM',
+      },
+      hero: {
+        eyebrow: 'SHRABON MOTION',
+        title: 'Database Configuration Required',
+        subtitle: 'Configure DATABASE_URL or Supabase credentials in environment settings and run migrations.',
+        primaryCta: 'Explore Fleet',
+        secondaryCta: 'Contact',
+        heroImage: '/images/hero-car.webp',
+        stats: [],
+      },
+      about: { title: 'Shrabon Motion', subtitle: '', story: '', pillars: [], reviews: [] },
+      faq: { items: [] },
+      policies: { termsTitle: 'Rental Terms', termsBody: '', privacyTitle: 'Privacy Policy', privacyBody: '' },
+      bookingSettings: {
+        requireEmail: false,
+        requireDrivingLicense: false,
+        enableCouponField: true,
+        enableDeliveryChoice: true,
+        enableSelfDriveOption: true,
+        defaultPickupLocations: ['Banani Hub — Dhaka'],
+      },
+    };
+  }
+
+  const all = await getAllWebsiteContent();
+  const pick = <T,>(key: string, fallback: T): T => {
+    const sec = all[key];
+    if (!sec) return fallback;
+    const raw = locale === 'bn' ? sec.content_bn : sec.content_en;
+    return (raw && Object.keys(raw).length > 0 ? raw : sec.content_en) as T;
+  };
+
+  return {
+    configured: true,
+    brand: pick('brand', {
+      name: 'Shrabon Motion',
+      shortName: 'Shrabon',
+      tagline: 'Crystal-Clear Mobility Across Bangladesh',
+      phone: '+880 1700-000000',
+      whatsapp: '+8801700000000',
+      email: 'concierge@shrabonmotion.com',
+      address: 'House 18, Road 11, Banani, Dhaka 1213, Bangladesh',
+      hours: 'Daily 07:00 AM – 11:30 PM',
+    }),
+    hero: pick('hero', {
+      eyebrow: 'DHAKA EXECUTIVE FLEET',
+      title: 'Precision Mobility, Curated for Bangladesh.',
+      subtitle: 'Reserve verified vehicles without creating an account.',
+      primaryCta: 'Explore Fleet',
+      secondaryCta: 'Check Availability',
+      heroImage: '/images/hero-car.webp',
+      stats: [],
+    }),
+    about: pick('about', {
+      title: 'Why Choose Shrabon Motion',
+      subtitle: '',
+      story: '',
+      pillars: [],
+      reviews: [],
+    }),
+    faq: pick('faq', { items: [] }),
+    policies: pick('policies', {
+      termsTitle: 'Rental Terms & Conditions',
+      termsBody: '',
+      privacyTitle: 'Privacy Policy',
+      privacyBody: '',
+    }),
+    bookingSettings: pick('booking_settings', {
+      requireEmail: false,
+      requireDrivingLicense: false,
+      enableCouponField: true,
+      enableDeliveryChoice: true,
+      enableSelfDriveOption: true,
+      defaultPickupLocations: ['Banani Hub — Road 11, Dhaka'],
+    }),
+  };
+}

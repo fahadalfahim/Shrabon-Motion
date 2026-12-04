@@ -1,0 +1,286 @@
+/* ============================================================================
+   SHRABON MOTION — PURE CRYSTAL GLASSMORPHISM DESIGN SYSTEM
+   STRICT RULE: ZERO BLUR GLASS.
+   backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+   Transparency + specular edge reflections + crisp inset highlights + depth.
+   ============================================================================ */
+
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #050506;
+  --bg-radial-1: rgba(255, 255, 255, 0.08);
+  --bg-radial-2: rgba(255, 255, 255, 0.035);
+  --bg-grid-line: rgba(255, 255, 255, 0.045);
+
+  --text-primary: #f7f7f8;
+  --text-secondary: rgba(247, 247, 248, 0.72);
+  --text-muted: rgba(247, 247, 248, 0.48);
+
+  /* Pure Crystal Glass Surfaces (Zero backdrop-filter blur) */
+  --glass-bg: rgba(255, 255, 255, 0.04);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.068);
+  --glass-bg-interactive: rgba(255, 255, 255, 0.085);
+  --glass-bg-strong: rgba(14, 14, 16, 0.72);
+  --glass-bg-modal: rgba(10, 10, 12, 0.84);
+
+  --glass-border: rgba(255, 255, 255, 0.22);
+  --glass-border-strong: rgba(255, 255, 255, 0.38);
+  --glass-border-subtle: rgba(255, 255, 255, 0.12);
+
+  --glass-highlight-top: rgba(255, 255, 255, 0.32);
+  --glass-highlight-bottom: rgba(255, 255, 255, 0.06);
+  --glass-specular: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.035) 28%,
+    rgba(255, 255, 255, 0) 56%,
+    rgba(255, 255, 255, 0.045) 100%
+  );
+  --glass-streak: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.12) 48%,
+    rgba(255, 255, 255, 0.02) 55%,
+    transparent 68%
+  );
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    inset 1px 0 0 rgba(255, 255, 255, 0.10),
+    0 16px 40px rgba(0, 0, 0, 0.45);
+  --glass-shadow-sm:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 8px 22px rgba(0, 0, 0, 0.32);
+
+  --cta-primary-bg: rgba(255, 255, 255, 0.94);
+  --cta-primary-text: #060608;
+  --cta-primary-border: #ffffff;
+
+  --focus-ring: rgba(255, 255, 255, 0.65);
+
+  /* Semantic Status Tokens */
+  --status-success-text: #a7f3d0;
+  --status-success-border: rgba(110, 231, 183, 0.42);
+  --status-success-bg: rgba(16, 185, 129, 0.10);
+
+  --status-warning-text: #fde68a;
+  --status-warning-border: rgba(252, 211, 77, 0.42);
+  --status-warning-bg: rgba(245, 158, 11, 0.10);
+
+  --status-danger-text: #fecaca;
+  --status-danger-border: rgba(248, 113, 113, 0.45);
+  --status-danger-bg: rgba(239, 68, 68, 0.12);
+
+  --status-info-text: #e2e8f0;
+  --status-info-border: rgba(255, 255, 255, 0.34);
+  --status-info-bg: rgba(255, 255, 255, 0.07);
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f4f5f7;
+  --bg-radial-1: rgba(0, 0, 0, 0.055);
+  --bg-radial-2: rgba(0, 0, 0, 0.025);
+  --bg-grid-line: rgba(0, 0, 0, 0.055);
+
+  --text-primary: #0a0a0c;
+  --text-secondary: rgba(10, 10, 12, 0.72);
+  --text-muted: rgba(10, 10, 12, 0.50);
+
+  --glass-bg: rgba(255, 255, 255, 0.48);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.68);
+  --glass-bg-interactive: rgba(255, 255, 255, 0.78);
+  --glass-bg-strong: rgba(255, 255, 255, 0.84);
+  --glass-bg-modal: rgba(250, 250, 252, 0.92);
+
+  --glass-border: rgba(0, 0, 0, 0.16);
+  --glass-border-strong: rgba(0, 0, 0, 0.30);
+  --glass-border-subtle: rgba(0, 0, 0, 0.09);
+
+  --glass-highlight-top: rgba(255, 255, 255, 0.96);
+  --glass-highlight-bottom: rgba(0, 0, 0, 0.05);
+  --glass-specular: linear-gradient(
+    132deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.25) 32%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(0, 0, 0, 0.03) 100%
+  );
+  --glass-streak: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.75) 48%,
+    rgba(255, 255, 255, 0.25) 55%,
+    transparent 68%
+  );
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    inset 1px 0 0 rgba(255, 255, 255, 0.65),
+    0 14px 36px rgba(10, 12, 16, 0.08);
+  --glass-shadow-sm:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.05),
+    0 6px 18px rgba(10, 12, 16, 0.06);
+
+  --cta-primary-bg: #0b0b0e;
+  --cta-primary-text: #ffffff;
+  --cta-primary-border: #0b0b0e;
+
+  --focus-ring: rgba(10, 10, 12, 0.55);
+
+  --status-success-text: #065f46;
+  --status-success-border: rgba(5, 150, 105, 0.42);
+  --status-success-bg: rgba(16, 185, 129, 0.12);
+
+  --status-warning-text: #92400e;
+  --status-warning-border: rgba(217, 119, 6, 0.42);
+  --status-warning-bg: rgba(245, 158, 11, 0.12);
+
+  --status-danger-text: #991b1b;
+  --status-danger-border: rgba(220, 38, 38, 0.42);
+  --status-danger-bg: rgba(239, 68, 68, 0.11);
+
+  --status-info-text: #111827;
+  --status-info-border: rgba(17, 24, 39, 0.25);
+  --status-info-bg: rgba(17, 24, 39, 0.06);
+}
+
+/* ============================================================================
+   Core Pure Crystal Glass Classes — EXPLICIT ZERO BACKDROP BLUR
+   Wrapped in @layer components so Tailwind @layer utilities win cleanly.
+   ============================================================================ */
+@layer components {
+.glass-surface {
+  position: relative;
+  background-color: var(--glass-bg);
+  background-image: var(--glass-specular);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.glass-surface-elevated {
+  position: relative;
+  background-color: var(--glass-bg-elevated);
+  background-image: var(--glass-specular);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.glass-surface-strong {
+  position: relative;
+  background-color: var(--glass-bg-strong);
+  background-image: var(--glass-specular);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.glass-modal {
+  position: relative;
+  background-color: var(--glass-bg-modal);
+  background-image: var(--glass-specular);
+  border: 1px solid var(--glass-border-strong);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.glass-interactive {
+  position: relative;
+  background-color: var(--glass-bg);
+  background-image: var(--glass-specular);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-sm);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.glass-interactive:hover {
+  background-color: var(--glass-bg-interactive);
+  border-color: var(--glass-border-strong);
+}
+
+.glass-interactive:active {
+  transform: scale(0.988);
+}
+
+.glass-highlight-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-streak);
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.glass-input {
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight-top),
+    inset 0 -1px 0 var(--glass-highlight-bottom);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+}
+
+.glass-input::placeholder {
+  color: var(--text-muted);
+}
+
+.glass-input:focus {
+  outline: none;
+  border-color: var(--glass-border-strong);
+  background-color: var(--glass-bg-elevated);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight-top),
+    0 0 0 2px var(--focus-ring);
+}
+
+/* Architectural Monochrome Crystal Canvas Background */
+.crystal-canvas {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 80% 55% at 18% 0%, var(--bg-radial-1), transparent 65%),
+    radial-gradient(ellipse 70% 50% at 85% 18%, var(--bg-radial-2), transparent 60%),
+    linear-gradient(to right, var(--bg-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg-grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+  background-position: 0 0, 0 0, center top, center top;
+  color: var(--text-primary);
+}
+
+/* Safe-Area Insets for iPhone Notch / Dynamic Island / Home Indicator */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.safe-x {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-interactive,
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

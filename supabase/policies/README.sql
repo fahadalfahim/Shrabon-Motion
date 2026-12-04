@@ -1,0 +1,6 @@
+-- Reference overview of RLS policies (enforced via supabase/migrations/003_rls_policies.sql).
+-- Public access is restricted to non-archived vehicles, vehicle images, active pricing rules,
+-- and non-sensitive website_content sections.
+-- Guest booking submission and guest tracking run strictly via server-side Route Handlers
+-- using SHA-256 peppered tracking tokens and server-computed prices.
+-- All administrative writes require an active staff profile and permission checks.

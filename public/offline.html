@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Offline — Shrabon Motion</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: radial-gradient(circle at 20% 0%, rgba(255,255,255,0.08), transparent 55%), #050506;
+        color: #f7f7f8;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .card {
+        max-width: 420px;
+        width: 100%;
+        padding: 32px;
+        border-radius: 24px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.22);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 18px 40px rgba(0,0,0,0.45);
+        text-align: center;
+      }
+      img { width: 56px; height: 56px; margin-bottom: 16px; }
+      h1 { margin: 0 0 8px; font-size: 20px; letter-spacing: -0.02em; }
+      p { margin: 0 0 22px; font-size: 14px; line-height: 1.6; color: rgba(247,247,248,0.72); }
+      button {
+        padding: 12px 20px;
+        border-radius: 999px;
+        border: 1px solid #fff;
+        background: #fff;
+        color: #050506;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img src="/icons/logo-mark.svg" alt="Shrabon Motion" />
+      <h1>You Are Currently Offline</h1>
+      <p>Live fleet availability and booking reservations require an active network connection so schedule locks remain accurate. Reconnect and tap below.</p>
+      <button onclick="window.location.reload()">Retry Connection</button>
+    </main>
+  </body>
+</html>
