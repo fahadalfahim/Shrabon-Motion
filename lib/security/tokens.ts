@@ -1,9 +1,10 @@
 import crypto from 'node:crypto';
+import { getRuntimeEnvVar } from '@/lib/config/runtime-env';
 
 const DEFAULT_DEV_PEPPER = 'shrabon-dev-local-only-pepper-change-in-production';
 
 function getPepper(): string {
-  const pepper = process.env.TRACKING_TOKEN_PEPPER || process.env.AUTH_SESSION_SECRET;
+  const pepper = getRuntimeEnvVar('TRACKING_TOKEN_PEPPER') || getRuntimeEnvVar('AUTH_SESSION_SECRET');
   if (!pepper) {
     if (process.env.NODE_ENV === 'production') {
       throw new Error('TRACKING_TOKEN_PEPPER or AUTH_SESSION_SECRET must be set in production.');
@@ -14,7 +15,7 @@ function getPepper(): string {
 }
 
 function getAuthSecret(): string {
-  const secret = process.env.AUTH_SESSION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const secret = getRuntimeEnvVar('AUTH_SESSION_SECRET') || getRuntimeEnvVar('SUPABASE_SERVICE_ROLE_KEY');
   if (!secret) {
     if (process.env.NODE_ENV === 'production') {
       throw new Error('AUTH_SESSION_SECRET must be set in production.');

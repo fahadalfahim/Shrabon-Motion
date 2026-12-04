@@ -1,18 +1,11 @@
 import React from 'react';
+import { toDhakaInputValue } from '@/lib/date/dhaka';
 import { getRequestLocale, getMessages } from '@/lib/i18n/server';
 import { isDatabaseReady } from '@/lib/db/postgres';
 import { listVehicles } from '@/modules/cars/service';
 import { FleetCatalogClient } from '@/components/customer/FleetCatalogClient';
 
 export const dynamic = 'force-dynamic';
-
-function toLocalInputString(iso?: string): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
 
 export default async function CarsPage({
   searchParams,
@@ -47,8 +40,8 @@ export default async function CarsPage({
 
         <FleetCatalogClient
           initialVehicles={vehicles}
-          initialPickup={toLocalInputString(sp.pickup)}
-          initialReturn={toLocalInputString(sp.return)}
+          initialPickup={toDhakaInputValue(sp.pickup)}
+          initialReturn={toDhakaInputValue(sp.return)}
           initialOnlyAvailable={onlyAvailable}
         />
       </div>

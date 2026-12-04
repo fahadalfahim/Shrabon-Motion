@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Tag,
 } from 'lucide-react';
+import { toSafeIso } from '@/lib/date/dhaka';
 import { useApp } from '@/components/providers/AppProvider';
 import { CrystalButton } from '@/components/glass/CrystalButton';
 import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
@@ -78,7 +79,13 @@ export function BookingWizardClient({
   useEffect(() => {
     let cancelled = false;
     const check = async () => {
-      if (!pickup || !ret) return;
+      const pIso = toSafeIso(pickup);
+      const rIso = toSafeIso(ret);
+      if (!pIso || !rIso) {
+        setAvail(null);
+        setPrice(null);
+        return;
+      }
       setChecking(true);
       try {
         const res = await fetch('/api/availability/check', {
@@ -86,8 +93,8 @@ export function BookingWizardClient({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             vehicleId: vehicle.id,
-            pickupDatetime: new Date(pickup).toISOString(),
-            returnDatetime: new Date(ret).toISOString(),
+            pickupDatetime: pIso,
+            returnDatetime: rIso,
             deliveryPreference,
             driveMode,
             couponCode: couponCode.trim() || null,
@@ -117,7 +124,9 @@ export function BookingWizardClient({
     if (submitting) return;
     setSubmitError(null);
 
-    if (!avail?.available) {
+    const pIso = toSafeIso(pickup);
+    const rIso = toSafeIso(ret);
+    if (!avail?.available || !pIso || !rIso) {
       setSubmitError(avail?.reason || messages.booking.unavailableMsg);
       return;
     }
@@ -129,8 +138,8 @@ export function BookingWizardClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           vehicleId: vehicle.id,
-          pickupDatetime: new Date(pickup).toISOString(),
-          returnDatetime: new Date(ret).toISOString(),
+          pickupDatetime: pIso,
+          returnDatetime: rIso,
           pickupLocation,
           dropoffLocation: dropoffLocation || undefined,
           deliveryPreference,

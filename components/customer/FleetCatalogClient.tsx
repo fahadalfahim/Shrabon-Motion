@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { CalendarX, RotateCcw, Search } from 'lucide-react';
+import { toSafeIso } from '@/lib/date/dhaka';
 import { useApp } from '@/components/providers/AppProvider';
 import { CrystalButton } from '@/components/glass/CrystalButton';
 import { CrystalCard } from '@/components/glass/CrystalCard';
@@ -38,9 +39,11 @@ export function FleetCatalogClient({
         if (search.trim()) qs.set('search', search.trim());
         if (category !== 'all') qs.set('category', category);
         if (maxPrice) qs.set('maxPrice', maxPrice);
-        if (pickup && ret) {
-          qs.set('pickup', new Date(pickup).toISOString());
-          qs.set('return', new Date(ret).toISOString());
+        const pIso = toSafeIso(pickup);
+        const rIso = toSafeIso(ret);
+        if (pIso && rIso) {
+          qs.set('pickup', pIso);
+          qs.set('return', rIso);
         }
         if (onlyAvailable) qs.set('onlyAvailable', 'true');
       }
@@ -72,8 +75,8 @@ export function FleetCatalogClient({
     fetchFiltered({ reset: true });
   };
 
-  const pickupIso = pickup ? new Date(pickup).toISOString() : undefined;
-  const returnIso = ret ? new Date(ret).toISOString() : undefined;
+  const pickupIso = toSafeIso(pickup) ?? undefined;
+  const returnIso = toSafeIso(ret) ?? undefined;
 
   return (
     <div className="space-y-6">

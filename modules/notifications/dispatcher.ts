@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import type { PushSubscription } from 'web-push';
+import { getRuntimeEnvVar } from '@/lib/config/runtime-env';
 import { dbQuery } from '@/lib/db/postgres';
 import { sendWebPushEdge } from '@/lib/push/vapid-edge';
 
@@ -44,31 +45,31 @@ export interface ProviderStatusReport {
 }
 
 export function getNotificationProviderStatus(): ProviderStatusReport {
-  const vapidPublic = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim() || null;
-  const vapidPrivate = process.env.VAPID_PRIVATE_KEY?.trim() || null;
-  const vapidSubject = process.env.VAPID_SUBJECT?.trim() || 'mailto:admin@shrabonmotion.com';
+  const vapidPublic = getRuntimeEnvVar('NEXT_PUBLIC_VAPID_PUBLIC_KEY') || null;
+  const vapidPrivate = getRuntimeEnvVar('VAPID_PRIVATE_KEY') || null;
+  const vapidSubject = getRuntimeEnvVar('VAPID_SUBJECT') || 'mailto:admin@shrabonmotion.com';
 
   return {
     webPushConfigured: Boolean(vapidPublic && vapidPrivate && vapidSubject),
     vapidPublicKey: vapidPublic,
     fcmConfigured: Boolean(
-      process.env.FIREBASE_PROJECT_ID &&
-        process.env.FIREBASE_CLIENT_EMAIL &&
-        process.env.FIREBASE_PRIVATE_KEY
+      getRuntimeEnvVar('FIREBASE_PROJECT_ID') &&
+        getRuntimeEnvVar('FIREBASE_CLIENT_EMAIL') &&
+        getRuntimeEnvVar('FIREBASE_PRIVATE_KEY')
     ),
     oneSignalConfigured: Boolean(
-      process.env.ONESIGNAL_APP_ID && process.env.ONESIGNAL_REST_API_KEY
+      getRuntimeEnvVar('ONESIGNAL_APP_ID') && getRuntimeEnvVar('ONESIGNAL_REST_API_KEY')
     ),
-    emailConfigured: Boolean(process.env.RESEND_API_KEY),
+    emailConfigured: Boolean(getRuntimeEnvVar('RESEND_API_KEY')),
     whatsappConfigured: Boolean(
-      process.env.WHATSAPP_CLOUD_API_TOKEN && process.env.WHATSAPP_PHONE_NUMBER_ID
+      getRuntimeEnvVar('WHATSAPP_CLOUD_API_TOKEN') && getRuntimeEnvVar('WHATSAPP_PHONE_NUMBER_ID')
     ),
   };
 }
 
 async function getFcmAccessToken(): Promise<string | null> {
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
-  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n').trim();
+  const clientEmail = getRuntimeEnvVar('FIREBASE_CLIENT_EMAIL');
+  const privateKey = getRuntimeEnvVar('FIREBASE_PRIVATE_KEY')?.replace(/\\n/g, '\n').trim();
   if (!clientEmail || !privateKey) return null;
 
   const now = Math.floor(Date.now() / 1000);
@@ -113,9 +114,9 @@ export async function dispatchAdminNotification(
 
   if (providers.webPushConfigured && webpush) {
     webpush.setVapidDetails(
-      process.env.VAPID_SUBJECT?.trim() || 'mailto:admin@shrabonmotion.com',
-      process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!.trim(),
-      process.env.VAPID_PRIVATE_KEY!.trim()
+      getRuntimeEnvVar('VAPID_SUBJECT') || 'mailto:admin@shrabonmotion.com',
+      getRuntimeEnvVar('NEXT_PUBLIC_VAPID_PUBLIC_KEY')!,
+      getRuntimeEnvVar('VAPID_PRIVATE_KEY')!
     );
   }
 
@@ -229,9 +230,9 @@ export async function dispatchAdminNotification(
                   urgency: 'high',
                 })
               : await sendWebPushEdge(device.subscription_json, payload, {
-                  subject: process.env.VAPID_SUBJECT?.trim() || 'mailto:admin@shrabonmotion.com',
-                  publicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!.trim(),
-                  privateKey: process.env.VAPID_PRIVATE_KEY!.trim(),
+                  subject: getRuntimeEnvVar('VAPID_SUBJECT') || 'mailto:admin@shrabonmotion.com',
+                  publicKey: getRuntimeEnvVar('NEXT_PUBLIC_VAPID_PUBLIC_KEY')!,
+                  privateKey: getRuntimeEnvVar('VAPID_PRIVATE_KEY')!,
                 });
             staffSent++;
             await dbQuery(
@@ -276,7 +277,7 @@ export async function dispatchAdminNotification(
             const accessToken = await getFcmAccessToken();
             if (!accessToken) throw new Error('Failed to mint FCM OAuth token.');
             const fcmRes = await fetch(
-              `https://fcm.googleapis.com/v1/projects/${process.env.FIREBASE_PROJECT_ID}/messages:send`,
+              `https://fcm.googleapis.com/v1/projects/${getRuntimeEnvVar('FIREBASE_PROJECT_ID')}/messages:send`,
               {
                 method: 'POST',
                 headers: {
@@ -331,15 +332,15 @@ export async function dispatchAdminNotification(
     // 2. Email Fallback (Resend) when configured
     if (staff.email_enabled && providers.emailConfigured) {
       try {
-        const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+        const appUrl = getRuntimeEnvVar('NEXT_PUBLIC_APP_URL') || 'https://shrabon-motion.pages.dev';
         const emailRes = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: {
-            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+            Authorization: `Bearer ${getRuntimeEnvVar('RESEND_API_KEY')}`,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            from: process.env.EMAIL_FROM || 'Shrabon Motion <noreply@shrabonmotion.com>',
+            from: getRuntimeEnvVar('EMAIL_FROM') || 'Shrabon Motion <noreply@shrabonmotion.com>',
             to: [staff.email],
             subject: `[Shrabon Motion] ${input.title}`,
             text: `${input.body}\n\nOpen: ${appUrl}${input.deepLink}`,

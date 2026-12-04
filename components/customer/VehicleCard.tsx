@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Briefcase, Fuel, Gauge, ShieldCheck, Users } from 'lucide-react';
+import { formatDhakaDateTime } from '@/lib/date/dhaka';
 import { useApp } from '@/components/providers/AppProvider';
 import { CrystalBadge, CrystalCard, type BadgeTone } from '@/components/glass/CrystalCard';
 import type { Vehicle } from '@/types';
@@ -111,7 +112,7 @@ export function VehicleCard({
           {vehicle.unavailable_until && statusKey !== 'available' ? (
             <p className="text-xs text-[var(--status-warning-text)]">
               {locale === 'bn' ? 'প্রাপ্য হবে:' : 'Available after:'}{' '}
-              {new Date(vehicle.unavailable_until).toLocaleString()}
+              {formatDhakaDateTime(vehicle.unavailable_until)}
             </p>
           ) : null}
         </div>

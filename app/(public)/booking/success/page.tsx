@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight, ExternalLink, MessageCircle, ShieldCheck } from 'lucide-react';
+import { formatDhakaDateTime } from '@/lib/date/dhaka';
 import { getRequestLocale, getMessages } from '@/lib/i18n/server';
 import { loadPublicCms } from '@/lib/cms/public-data';
 import { getGuestBookingByTrackingToken } from '@/modules/bookings/service';
@@ -83,10 +84,10 @@ export default async function BookingSuccessPage({
             <div className="glass-surface rounded-2xl p-4">
               <div className="text-xs uppercase text-[var(--text-muted)]">Schedule</div>
               <div className="text-xs font-medium mt-1">
-                {new Date(b.pickup_datetime).toLocaleString()}
+                {formatDhakaDateTime(b.pickup_datetime)}
               </div>
               <div className="text-xs text-[var(--text-muted)]">
-                → {new Date(b.return_datetime).toLocaleString()}
+                → {formatDhakaDateTime(b.return_datetime)}
               </div>
             </div>
           </div>
@@ -102,7 +103,7 @@ export default async function BookingSuccessPage({
               <ShieldCheck className="w-4 h-4 shrink-0" />
               <span>
                 {t.booking.success.holdNotice}:{' '}
-                <strong>{new Date(b.hold_expires_at).toLocaleString()}</strong>
+                <strong>{formatDhakaDateTime(b.hold_expires_at)}</strong>
               </span>
             </div>
           ) : null}

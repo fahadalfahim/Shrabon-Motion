@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Calendar, Search } from 'lucide-react';
+import { toSafeIso } from '@/lib/date/dhaka';
 import { useApp } from '@/components/providers/AppProvider';
 import { CrystalButton } from '@/components/glass/CrystalButton';
 import { CrystalField, CrystalInput } from '@/components/glass/CrystalInput';
@@ -22,8 +23,9 @@ export function AvailabilitySearchBar() {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const pIso = new Date(pickup).toISOString();
-    const rIso = new Date(ret).toISOString();
+    const pIso = toSafeIso(pickup);
+    const rIso = toSafeIso(ret);
+    if (!pIso || !rIso) return;
     router.push(`/cars?pickup=${encodeURIComponent(pIso)}&return=${encodeURIComponent(rIso)}&onlyAvailable=true`);
   };
 

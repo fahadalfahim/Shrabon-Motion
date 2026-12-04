@@ -60,28 +60,25 @@ const BOOL_COLUMNS = new Set([
   'is_system',
 ]);
 
-export async function getCloudflareD1Binding(): Promise<D1DatabaseLike | null> {
-  try {
-    const cfMod = 'cloudflare:workers';
-    const mod = (await import(/* @vite-ignore */ cfMod)) as {
-      env?: { DB?: D1DatabaseLike };
-    };
-    return mod?.env?.DB ?? null;
-  } catch {
-    return null;
-  }
-}
-
 export async function getCloudflareEnv(): Promise<Record<string, unknown>> {
+  const cfEnv = (globalThis as { __SHRABON_CF_ENV?: Record<string, unknown> }).__SHRABON_CF_ENV;
   try {
     const cfMod = 'cloudflare:workers';
     const mod = (await import(/* @vite-ignore */ cfMod)) as {
       env?: Record<string, unknown>;
     };
-    return mod?.env ?? {};
+    if (mod?.env && (mod.env.DB || Object.keys(mod.env).length > 0)) {
+      return mod.env;
+    }
   } catch {
-    return {};
+    // Fallback to Pages _worker.js global env bridge below
   }
+  return cfEnv ?? {};
+}
+
+export async function getCloudflareD1Binding(): Promise<D1DatabaseLike | null> {
+  const env = await getCloudflareEnv();
+  return (env?.DB as D1DatabaseLike | undefined) ?? null;
 }
 
 function normalizeRow(row: Record<string, unknown>): Record<string, unknown> {

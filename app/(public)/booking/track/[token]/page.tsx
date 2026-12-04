@@ -2,6 +2,7 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { FileText, Lock, MessageCircle } from 'lucide-react';
+import { formatDhakaDateTime } from '@/lib/date/dhaka';
 import { getRequestLocale, getMessages } from '@/lib/i18n/server';
 import { loadPublicCms } from '@/lib/cms/public-data';
 import { getGuestBookingByTrackingToken } from '@/modules/bookings/service';
@@ -77,10 +78,10 @@ export default async function GuestBookingTrackPage({
             <div className="glass-surface rounded-2xl p-4 space-y-1 text-xs sm:text-sm">
               <div className="text-xs uppercase text-[var(--text-muted)]">Rental Window</div>
               <div>
-                <strong>Pickup:</strong> {new Date(b.pickup_datetime).toLocaleString()}
+                <strong>Pickup:</strong> {formatDhakaDateTime(b.pickup_datetime)}
               </div>
               <div>
-                <strong>Return:</strong> {new Date(b.return_datetime).toLocaleString()}
+                <strong>Return:</strong> {formatDhakaDateTime(b.return_datetime)}
               </div>
               <div className="text-xs text-[var(--text-muted)]">
                 Guest: {b.customer_name} ({b.customer_phone_masked})
@@ -159,7 +160,7 @@ export default async function GuestBookingTrackPage({
                   ) : null}
                 </div>
                 <span className="text-xs text-[var(--text-muted)]">
-                  {new Date(h.created_at).toLocaleString()}
+                  {formatDhakaDateTime(h.created_at)}
                 </span>
               </div>
             ))}
@@ -180,7 +181,7 @@ export default async function GuestBookingTrackPage({
                       {p.receipt_number} • {p.method.toUpperCase()}
                     </div>
                     <div className="text-xs text-[var(--text-muted)] capitalize">
-                      {p.payment_category.replace('_', ' ')} • {new Date(p.paid_at).toLocaleString()}
+                      {p.payment_category.replace('_', ' ')} • {formatDhakaDateTime(p.paid_at)}
                     </div>
                   </div>
                   <div className="font-bold">৳{p.amount_bdt.toLocaleString()}</div>

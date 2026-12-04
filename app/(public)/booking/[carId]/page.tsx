@@ -2,20 +2,13 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { toDhakaInputValue } from '@/lib/date/dhaka';
 import { getRequestLocale, getMessages } from '@/lib/i18n/server';
 import { loadPublicCms } from '@/lib/cms/public-data';
 import { getVehicleBySlugOrId } from '@/modules/cars/service';
 import { BookingWizardClient } from '@/components/customer/BookingWizardClient';
 
 export const dynamic = 'force-dynamic';
-
-function toLocalInput(iso?: string): string | undefined {
-  if (!iso) return undefined;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return undefined;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
 
 export default async function BookingPage({
   params,
@@ -53,8 +46,8 @@ export default async function BookingPage({
 
         <BookingWizardClient
           vehicle={vehicle}
-          initialPickup={toLocalInput(sp.pickup)}
-          initialReturn={toLocalInput(sp.return)}
+          initialPickup={toDhakaInputValue(sp.pickup) || undefined}
+          initialReturn={toDhakaInputValue(sp.return) || undefined}
           defaultPickupLocations={cms.bookingSettings.defaultPickupLocations}
           bookingSettings={cms.bookingSettings}
         />

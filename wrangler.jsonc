@@ -34,7 +34,7 @@
     }
   ],
   "vars": {
-    "NEXT_PUBLIC_APP_URL": "https://shrabon-motion.nogor-vhila.workers.dev",
+    "NEXT_PUBLIC_APP_URL": "https://shrabon-motion.pages.dev",
     "NEXT_PUBLIC_BRAND_NAME": "Shrabon Motion",
     "VAPID_SUBJECT": "mailto:admin@shrabonmotion.com",
     "NEXT_PUBLIC_VAPID_PUBLIC_KEY": "BBeEjlddPLTUJR3l0K1OmaUkScxagC4YfD-v45jOe-ekiZ4y5_9wxO7AFrkD4i7GJHi22uPPCXJ_vZXsjzVIbjw"

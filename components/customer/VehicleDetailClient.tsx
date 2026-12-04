@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
+import { toSafeIso } from '@/lib/date/dhaka';
 import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
 import { CrystalField, CrystalInput } from '@/components/glass/CrystalInput';
 import type { AvailabilityCheckResult, PriceBreakdown, Vehicle } from '@/types';
@@ -50,7 +51,13 @@ export function VehicleDetailClient({
   useEffect(() => {
     let cancelled = false;
     const run = async () => {
-      if (!pickup || !ret) return;
+      const pIso = toSafeIso(pickup);
+      const rIso = toSafeIso(ret);
+      if (!pIso || !rIso) {
+        setAvail(null);
+        setQuote(null);
+        return;
+      }
       setChecking(true);
       try {
         const res = await fetch('/api/availability/check', {
@@ -58,8 +65,8 @@ export function VehicleDetailClient({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             vehicleId: vehicle.id,
-            pickupDatetime: new Date(pickup).toISOString(),
-            returnDatetime: new Date(ret).toISOString(),
+            pickupDatetime: pIso,
+            returnDatetime: rIso,
             deliveryPreference: 'pickup_hub',
             driveMode: 'with_driver',
           }),
@@ -82,9 +89,12 @@ export function VehicleDetailClient({
     };
   }, [vehicle.id, pickup, ret]);
 
-  const bookingHref = `/booking/${vehicle.id}?pickup=${encodeURIComponent(
-    new Date(pickup).toISOString()
-  )}&return=${encodeURIComponent(new Date(ret).toISOString())}`;
+  const pIsoHref = toSafeIso(pickup);
+  const rIsoHref = toSafeIso(ret);
+  const bookingHref =
+    pIsoHref && rIsoHref
+      ? `/booking/${vehicle.id}?pickup=${encodeURIComponent(pIsoHref)}&return=${encodeURIComponent(rIsoHref)}`
+      : `/booking/${vehicle.id}`;
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
