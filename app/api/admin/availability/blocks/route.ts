@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdminSession } from '@/lib/auth/admin-session';
 import { apiError } from '@/lib/http/api';
+import { entityIdSchema } from '@/lib/validation/ids';
 import {
   createFleetAvailabilityBlock,
   createVehicleAvailabilityBlock,
@@ -14,7 +15,7 @@ import { dispatchAdminNotification } from '@/modules/notifications/dispatcher';
 const createBlockSchema = z.discriminatedUnion('scope', [
   z.object({
     scope: z.literal('vehicle'),
-    vehicleId: z.string().uuid(),
+    vehicleId: entityIdSchema,
     startDatetime: z.string().min(8),
     endDatetime: z.string().nullable().optional(),
     isIndefinite: z.boolean().default(false),

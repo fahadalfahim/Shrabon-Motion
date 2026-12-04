@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { apiError } from '@/lib/http/api';
+import { entityIdSchema } from '@/lib/validation/ids';
 import { checkVehicleAvailability } from '@/modules/availability/service';
 import { calculateServerSidePrice } from '@/modules/pricing/calculator';
 
 const checkSchema = z.object({
-  vehicleId: z.string().uuid(),
+  vehicleId: entityIdSchema,
   pickupDatetime: z.string().min(8),
   returnDatetime: z.string().min(8),
   deliveryPreference: z

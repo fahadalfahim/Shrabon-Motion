@@ -70,19 +70,26 @@ export function normalizeBangladeshPhone(input: string): string {
   return digits;
 }
 
-/** Scrypt password hashing with random 16-byte salt for standalone PostgreSQL admin accounts. */
+/** Password hashing with random 16-byte salt (supports scrypt and PBKDF2-SHA256 for Workers Free CPU limits). */
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `scrypt:${salt}:${derived}`;
+  const derived = crypto.pbkdf2Sync(password, salt, 100000, 32, 'sha256').toString('hex');
+  return `pbkdf2:${salt}:${derived}`;
 }
 
 export function verifyPassword(password: string, storedHash: string): boolean {
   const parts = storedHash.split(':');
-  if (parts.length !== 3 || parts[0] !== 'scrypt') return false;
-  const [, salt, originalHex] = parts;
-  const derived = crypto.scryptSync(password, salt, 64);
+  if (parts.length !== 3) return false;
+  const [alg, salt, originalHex] = parts;
   const original = Buffer.from(originalHex, 'hex');
+  let derived: Buffer;
+  if (alg === 'scrypt') {
+    derived = crypto.scryptSync(password, salt, 64);
+  } else if (alg === 'pbkdf2') {
+    derived = crypto.pbkdf2Sync(password, salt, 100000, 32, 'sha256');
+  } else {
+    return false;
+  }
   if (derived.length !== original.length) return false;
   return crypto.timingSafeEqual(derived, original);
 }

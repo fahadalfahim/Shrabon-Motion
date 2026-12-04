@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdminSession } from '@/lib/auth/admin-session';
+import { getCloudflareD1Binding } from '@/lib/db/d1-compat';
 import { apiError } from '@/lib/http/api';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 
@@ -13,7 +14,7 @@ const ALLOWED_TYPES: Record<string, string> = {
   'application/pdf': 'pdf',
 };
 
-const MAX_BYTES = 8 * 1024 * 1024;
+const MAX_BYTES = 2 * 1024 * 1024;
 
 export async function POST(req: NextRequest) {
   try {
@@ -30,14 +31,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unsupported file type. Allowed: JPG, PNG, WEBP, PDF.' }, { status: 400 });
     }
     if (file.size > MAX_BYTES) {
-      return NextResponse.json({ error: 'File exceeds 8 MB limit.' }, { status: 400 });
+      return NextResponse.json({ error: 'File exceeds 2 MB limit.' }, { status: 400 });
     }
 
     const bytes = Buffer.from(await file.arrayBuffer());
-    const fileName = `${crypto.randomUUID()}.${ext}`;
+    const id = crypto.randomUUID();
+    const fileName = `${id}.${ext}`;
     const objectPath = `${folder}/${fileName}`;
 
-    // Prefer Supabase Storage if configured
+    // 1. Prefer Supabase Storage if configured
     const supabaseAdmin = createSupabaseAdminClient();
     if (supabaseAdmin) {
       const bucket = folder === 'documents' ? 'vehicle-documents' : 'vehicle-images';
@@ -51,9 +53,19 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ url: pub.publicUrl, storagePath: objectPath }, { status: 201 });
     }
 
+    // 2. On Cloudflare Workers D1: persist safely in media_assets table served at /api/media/[id]
+    const d1 = await getCloudflareD1Binding();
+    if (d1) {
+      await d1
+        .prepare(`INSERT INTO media_assets (id, content_type, data_base64) VALUES (?, ?, ?)`)
+        .bind(fileName, file.type, bytes.toString('base64'))
+        .run();
+      return NextResponse.json({ url: `/api/media/${fileName}`, storagePath: objectPath }, { status: 201 });
+    }
+
     if (process.env.NODE_ENV === 'production') {
       return NextResponse.json(
-        { error: 'Supabase Storage is not configured for production file uploads.' },
+        { error: 'Cloud storage is not configured for production file uploads.' },
         { status: 503 }
       );
     }

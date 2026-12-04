@@ -1,12 +1,18 @@
 import crypto from 'node:crypto';
 import type { PushSubscription } from 'web-push';
 import { dbQuery } from '@/lib/db/postgres';
+import { sendWebPushEdge } from '@/lib/push/vapid-edge';
 
 async function getWebPush() {
-  const mod = (await import('web-push')) as unknown as {
-    default?: typeof import('web-push');
-  } & typeof import('web-push');
-  return mod.default && typeof mod.default.setVapidDetails === 'function' ? mod.default : mod;
+  try {
+    const wpName = 'web-push';
+    const mod = (await import(/* @vite-ignore */ wpName)) as unknown as {
+      default?: typeof import('web-push');
+    } & typeof import('web-push');
+    return mod.default && typeof mod.default.setVapidDetails === 'function' ? mod.default : mod;
+  } catch {
+    return null;
+  }
 }
 
 export interface NotificationDispatchInput {
@@ -198,7 +204,7 @@ export async function dispatchAdminNotification(
 
       for (const device of devicesRes.rows) {
         if (device.channel === 'web_push') {
-          if (!providers.webPushConfigured || !device.subscription_json || !webpush) {
+          if (!providers.webPushConfigured || !device.subscription_json) {
             staffSkipped++;
             await dbQuery(
               `INSERT INTO notification_deliveries (notification_id, device_id, provider, status, error_message)
@@ -217,10 +223,16 @@ export async function dispatchAdminNotification(
               icon: '/icons/icon-192.png',
               badge: '/icons/favicon-32.png',
             });
-            const pushResult = await webpush.sendNotification(device.subscription_json, payload, {
-              TTL: 3600,
-              urgency: 'high',
-            });
+            const pushResult = webpush
+              ? await webpush.sendNotification(device.subscription_json, payload, {
+                  TTL: 3600,
+                  urgency: 'high',
+                })
+              : await sendWebPushEdge(device.subscription_json, payload, {
+                  subject: process.env.VAPID_SUBJECT?.trim() || 'mailto:admin@shrabonmotion.com',
+                  publicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!.trim(),
+                  privateKey: process.env.VAPID_PRIVATE_KEY!.trim(),
+                });
             staffSent++;
             await dbQuery(
               `UPDATE notification_devices SET last_success_at = now(), last_error = NULL, failure_count = 0 WHERE id = $1`,

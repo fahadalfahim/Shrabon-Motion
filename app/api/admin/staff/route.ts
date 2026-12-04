@@ -3,13 +3,14 @@ import { z } from 'zod';
 import { requireAdminSession } from '@/lib/auth/admin-session';
 import { dbQuery } from '@/lib/db/postgres';
 import { apiError } from '@/lib/http/api';
+import { entityIdSchema } from '@/lib/validation/ids';
 import { hashPassword } from '@/lib/security/tokens';
 
 const staffSchema = z.object({
   email: z.string().email(),
   fullName: z.string().min(2).max(120),
   phone: z.string().max(30).optional(),
-  roleId: z.string().uuid(),
+  roleId: entityIdSchema,
   password: z.string().min(10),
 });
 

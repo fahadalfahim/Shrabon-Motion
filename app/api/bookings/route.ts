@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdminSession } from '@/lib/auth/admin-session';
 import { apiError } from '@/lib/http/api';
+import { entityIdSchema } from '@/lib/validation/ids';
 import { checkRateLimit } from '@/lib/security/tokens';
 import { listBookingsForAdmin, submitGuestBooking } from '@/modules/bookings/service';
 
 const createBookingSchema = z.object({
-  vehicleId: z.string().uuid(),
+  vehicleId: entityIdSchema,
   pickupDatetime: z.string().min(8),
   returnDatetime: z.string().min(8),
   pickupLocation: z.string().min(2).max(200),

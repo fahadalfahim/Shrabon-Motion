@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdminSession } from '@/lib/auth/admin-session';
 import { apiError } from '@/lib/http/api';
+import { entityIdSchema } from '@/lib/validation/ids';
 import {
   listPaymentLedger,
   processRefund,
@@ -11,7 +12,7 @@ import {
 const paymentActionSchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('record'),
-    bookingId: z.string().uuid(),
+    bookingId: entityIdSchema,
     paymentCategory: z.enum(['rental', 'security_deposit', 'late_fee', 'damage_charge']),
     method: z.enum(['cash', 'bkash', 'nagad', 'bank_transfer', 'sslcommerz', 'card']),
     amountBdt: z.coerce.number().positive(),
@@ -21,7 +22,7 @@ const paymentActionSchema = z.discriminatedUnion('action', [
   }),
   z.object({
     action: z.literal('refund'),
-    paymentId: z.string().uuid(),
+    paymentId: entityIdSchema,
     amountBdt: z.coerce.number().positive(),
     refundType: z.enum(['security_deposit_return', 'booking_cancellation', 'overpayment', 'adjustment']),
     method: z.enum(['cash', 'bkash', 'nagad', 'bank_transfer', 'sslcommerz', 'card']),

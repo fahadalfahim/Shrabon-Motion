@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdminSession } from '@/lib/auth/admin-session';
 import { apiError } from '@/lib/http/api';
+import { entityIdSchema } from '@/lib/validation/ids';
 import { createExpense, listExpenses } from '@/modules/expenses/service';
 
 const expenseSchema = z.object({
-  vehicleId: z.string().uuid().nullable().optional(),
+  vehicleId: entityIdSchema.nullable().optional(),
   category: z.enum(['fuel', 'repairs', 'servicing', 'cleaning', 'insurance', 'registration', 'driver_cost', 'other']),
   title: z.string().min(2).max(160),
   amountBdt: z.coerce.number().min(0),

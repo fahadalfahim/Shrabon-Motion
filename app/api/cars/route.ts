@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdminSession } from '@/lib/auth/admin-session';
 import { apiError } from '@/lib/http/api';
+import { entityIdSchema } from '@/lib/validation/ids';
 import { listVehicles, upsertVehicle } from '@/modules/cars/service';
 
 const vehicleUpsertSchema = z.object({
-  id: z.string().uuid().optional(),
+  id: entityIdSchema.optional(),
   slug: z.string().min(2).max(120),
   name_en: z.string().min(2).max(160),
   name_bn: z.string().min(2).max(160),

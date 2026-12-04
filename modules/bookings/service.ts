@@ -466,14 +466,25 @@ export async function extendPendingHold(bookingId: string, addMinutes: number, a
   if (!settings.allowHoldExtension) {
     throw new Error('Hold extension is disabled in system settings.');
   }
+  const curRes = await dbQuery<{ hold_expires_at: string | null; hold_extended_count: number; status: string }>(
+    `SELECT hold_expires_at, hold_extended_count, status FROM bookings WHERE id = $1 LIMIT 1`,
+    [bookingId]
+  );
+  const cur = curRes.rows[0];
+  if (!cur || !['pending', 'under_review'].includes(cur.status) || cur.hold_extended_count >= settings.maxHoldExtensions) {
+    throw new Error('Cannot extend hold: booking not pending or maximum extension count reached.');
+  }
+  const baseMs = Math.max(Date.now(), cur.hold_expires_at ? new Date(cur.hold_expires_at).getTime() : 0);
+  const nextExpiry = new Date(baseMs + addMinutes * 60_000).toISOString();
+
   const res = await dbQuery<{ hold_expires_at: string; hold_extended_count: number }>(
     `UPDATE bookings
      SET hold_active = true,
-         hold_expires_at = GREATEST(COALESCE(hold_expires_at, now()), now()) + ($2 * interval '1 minute'),
+         hold_expires_at = $2::timestamptz,
          hold_extended_count = hold_extended_count + 1
      WHERE id = $1 AND status IN ('pending', 'under_review') AND hold_extended_count < $3
      RETURNING hold_expires_at, hold_extended_count`,
-    [bookingId, addMinutes, settings.maxHoldExtensions]
+    [bookingId, nextExpiry, settings.maxHoldExtensions]
   );
   if (!res.rows[0]) {
     throw new Error('Cannot extend hold: booking not pending or maximum extension count reached.');

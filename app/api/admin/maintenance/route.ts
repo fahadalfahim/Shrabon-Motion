@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdminSession } from '@/lib/auth/admin-session';
 import { apiError } from '@/lib/http/api';
+import { entityIdSchema } from '@/lib/validation/ids';
 import {
   completeMaintenanceRecord,
   createMaintenanceRecord,
@@ -9,7 +10,7 @@ import {
 } from '@/modules/maintenance/service';
 
 const createSchema = z.object({
-  vehicleId: z.string().uuid(),
+  vehicleId: entityIdSchema,
   maintenanceType: z.enum(['scheduled_service', 'unscheduled_repair', 'inspection', 'tire_brake', 'bodywork']),
   title: z.string().min(2).max(180),
   description: z.string().max(600).optional(),

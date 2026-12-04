@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { dbQuery, isDatabaseConfigured } from '@/lib/db/postgres';
+import { dbQuery, isDatabaseReady } from '@/lib/db/postgres';
 import { getNotificationProviderStatus } from '@/modules/notifications/dispatcher';
 
 export async function GET() {
-  const dbConfigured = isDatabaseConfigured();
+  const dbConfigured = await isDatabaseReady();
   let dbConnected = false;
   let dbError: string | null = null;
 

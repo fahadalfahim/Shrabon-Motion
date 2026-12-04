@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdminSession } from '@/lib/auth/admin-session';
 import { apiError } from '@/lib/http/api';
+import { entityIdSchema } from '@/lib/validation/ids';
 import {
   extendPendingHold,
   rescheduleBookingDates,
@@ -27,7 +28,7 @@ const actionSchema = z.discriminatedUnion('action', [
   }),
   z.object({
     action: z.literal('reschedule'),
-    newVehicleId: z.string().uuid().optional(),
+    newVehicleId: entityIdSchema.optional(),
     pickupDatetime: z.string().min(8),
     returnDatetime: z.string().min(8),
     reason: z.string().max(500).optional(),

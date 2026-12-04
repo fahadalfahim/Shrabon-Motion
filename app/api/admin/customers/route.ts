@@ -2,10 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdminSession } from '@/lib/auth/admin-session';
 import { apiError } from '@/lib/http/api';
+import { entityIdSchema } from '@/lib/validation/ids';
 import { listCustomers, updateCustomer } from '@/modules/customers/service';
 
 const updateCustomerSchema = z.object({
-  id: z.string().uuid(),
+  id: entityIdSchema,
   full_name: z.string().min(2).max(120).optional(),
   phone: z.string().min(6).max(30).optional(),
   email: z.string().email().nullable().optional(),

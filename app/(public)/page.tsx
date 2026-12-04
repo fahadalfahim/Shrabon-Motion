@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { getRequestLocale, getMessages } from '@/lib/i18n/server';
 import { loadPublicCms } from '@/lib/cms/public-data';
-import { isDatabaseConfigured } from '@/lib/db/postgres';
+import { isDatabaseReady } from '@/lib/db/postgres';
 import { listVehicles } from '@/modules/cars/service';
 import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
 import { VehicleCard } from '@/components/customer/VehicleCard';
@@ -24,7 +24,7 @@ export default async function HomePage() {
   const locale = await getRequestLocale();
   const t = getMessages(locale);
   const cms = await loadPublicCms(locale);
-  const vehicles = isDatabaseConfigured() ? await listVehicles({ includeArchived: false }) : [];
+  const vehicles = (await isDatabaseReady()) ? await listVehicles({ includeArchived: false }) : [];
   const featured = vehicles.filter((v) => v.is_featured).slice(0, 4);
   const displayFleet = featured.length > 0 ? featured : vehicles.slice(0, 4);
   const whatsappHref = `https://wa.me/${cms.brand.whatsapp.replace(/[^\d]/g, '')}`;

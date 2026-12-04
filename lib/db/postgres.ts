@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { Pool, type PoolClient, type QueryResultRow } from 'pg';
+import type { Pool, PoolClient, QueryResultRow } from 'pg';
+import { d1Query, getCloudflareD1Binding, type D1DatabaseLike } from '@/lib/db/d1-compat';
 
 export interface DbQueryable {
   query<T extends QueryResultRow = Record<string, unknown>>(
@@ -32,12 +33,12 @@ function getDatabaseUrl(): string {
   const url = process.env.DATABASE_URL?.trim();
   if (!url) {
     throw new DatabaseConfigurationError(
-      'DATABASE_URL is not configured. Set DATABASE_URL to your PostgreSQL / Supabase connection string (or pglite://.shrabon-dev/pg for local development).'
+      'DATABASE_URL is not configured and no Cloudflare D1 binding (env.DB) is present.'
     );
   }
   if (process.env.NODE_ENV === 'production' && url.startsWith('pglite://')) {
     throw new DatabaseConfigurationError(
-      'pglite:// is strictly disallowed in production. Configure a real PostgreSQL / Supabase DATABASE_URL.'
+      'pglite:// is strictly disallowed in production. Configure PostgreSQL or Cloudflare D1.'
     );
   }
   return url;
@@ -55,10 +56,18 @@ export function isDatabaseConfigured(): boolean {
   return true;
 }
 
-function getPgPool(): Pool {
+export async function isDatabaseReady(): Promise<boolean> {
+  if (isDatabaseConfigured()) return true;
+  const d1 = await getCloudflareD1Binding();
+  return Boolean(d1);
+}
+
+async function getPgPool(): Promise<Pool> {
   const url = getDatabaseUrl();
   if (!globalForDb.__shrabonPgPool) {
-    globalForDb.__shrabonPgPool = new Pool({
+    const pgModName = 'pg';
+    const pgMod = (await import(/* @vite-ignore */ pgModName)) as { Pool: typeof Pool };
+    globalForDb.__shrabonPgPool = new pgMod.Pool({
       connectionString: url,
       max: 12,
       idleTimeoutMillis: 30000,
@@ -80,16 +89,18 @@ async function initPglite(): Promise<PGliteLike> {
       if (dataDir) {
         fs.mkdirSync(dataDir, { recursive: true });
       }
-      const { PGlite } = await import('@electric-sql/pglite');
-      const { btree_gist } = await import('@electric-sql/pglite/contrib/btree_gist');
-      const { pgcrypto } = await import('@electric-sql/pglite/contrib/pgcrypto');
+      const pgliteMod = '@electric-sql/pglite';
+      const btreeMod = '@electric-sql/pglite/contrib/btree_gist';
+      const pgcryptoMod = '@electric-sql/pglite/contrib/pgcrypto';
+      const { PGlite } = await import(/* @vite-ignore */ pgliteMod);
+      const { btree_gist } = await import(/* @vite-ignore */ btreeMod);
+      const { pgcrypto } = await import(/* @vite-ignore */ pgcryptoMod);
 
       const instance = new PGlite({
         dataDir,
         extensions: { btree_gist, pgcrypto },
       }) as unknown as PGliteLike;
 
-      // Bootstrap migrations automatically if schema is fresh
       const check = await instance.query<{ exists: string | null }>(
         "SELECT to_regclass('public.vehicles')::text AS exists;"
       );
@@ -131,16 +142,25 @@ export async function applyMigrationsToQueryable(db: DbQueryable, includeSeed = 
   }
 }
 
+async function resolveD1IfNeeded(): Promise<D1DatabaseLike | null> {
+  if (isDatabaseConfigured()) return null;
+  return getCloudflareD1Binding();
+}
+
 export async function dbQuery<T extends QueryResultRow = Record<string, unknown>>(
   text: string,
   params: unknown[] = []
 ): Promise<{ rows: T[]; rowCount: number }> {
+  const d1 = await resolveD1IfNeeded();
+  if (d1) {
+    return d1Query<T>(d1, text, params);
+  }
   if (isPgliteConfigured()) {
     const pglite = await initPglite();
     const res = await pglite.query<T>(text, params);
     return { rows: res.rows, rowCount: res.affectedRows ?? res.rows.length };
   }
-  const pool = getPgPool();
+  const pool = await getPgPool();
   const res = await pool.query<T>(text, params);
   return { rows: res.rows, rowCount: res.rowCount ?? res.rows.length };
 }
@@ -148,17 +168,34 @@ export async function dbQuery<T extends QueryResultRow = Record<string, unknown>
 export const defaultDb: DbQueryable = {
   query: dbQuery,
   exec: async (sql: string) => {
+    const d1 = await resolveD1IfNeeded();
+    if (d1) {
+      await d1Query(d1, sql, []);
+      return;
+    }
     if (isPgliteConfigured()) {
       const pglite = await initPglite();
       await pglite.exec(sql);
       return;
     }
-    const pool = getPgPool();
+    const pool = await getPgPool();
     await pool.query(sql);
   },
 };
 
 export async function dbTransaction<T>(fn: (tx: DbQueryable) => Promise<T>): Promise<T> {
+  const d1 = await resolveD1IfNeeded();
+  if (d1) {
+    const wrapped: DbQueryable = {
+      query: async <R extends QueryResultRow = Record<string, unknown>>(text: string, params?: unknown[]) =>
+        d1Query<R>(d1, text, params),
+      exec: async (sql: string) => {
+        await d1Query(d1, sql, []);
+      },
+    };
+    return fn(wrapped);
+  }
+
   if (isPgliteConfigured()) {
     const pglite = await initPglite();
     return pglite.transaction(async (tx) => {
@@ -175,7 +212,7 @@ export async function dbTransaction<T>(fn: (tx: DbQueryable) => Promise<T>): Pro
     });
   }
 
-  const pool = getPgPool();
+  const pool = await getPgPool();
   const client: PoolClient = await pool.connect();
   try {
     await client.query('BEGIN');

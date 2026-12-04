@@ -1,6 +1,6 @@
 import React from 'react';
 import { getRequestLocale, getMessages } from '@/lib/i18n/server';
-import { isDatabaseConfigured } from '@/lib/db/postgres';
+import { isDatabaseReady } from '@/lib/db/postgres';
 import { listVehicles } from '@/modules/cars/service';
 import { FleetCatalogClient } from '@/components/customer/FleetCatalogClient';
 
@@ -27,7 +27,7 @@ export default async function CarsPage({
   const returnDt = sp.return ? new Date(sp.return) : undefined;
   const onlyAvailable = sp.onlyAvailable === 'true';
 
-  const vehicles = isDatabaseConfigured()
+  const vehicles = (await isDatabaseReady())
     ? await listVehicles({
         pickupDatetime: pickupDt && !Number.isNaN(pickupDt.getTime()) ? pickupDt : undefined,
         returnDatetime: returnDt && !Number.isNaN(returnDt.getTime()) ? returnDt : undefined,

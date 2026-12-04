@@ -29,13 +29,13 @@ export async function getAdminDashboardAnalytics(dateFrom?: string, dateTo?: str
         outstanding_bdt: string;
       }>(
         `SELECT
-           COUNT(*) FILTER (WHERE status IN ('pending', 'under_review'))::integer AS pending_count,
-           COUNT(*) FILTER (WHERE status IN ('approved', 'confirmed'))::integer AS confirmed_count,
-           COUNT(*) FILTER (WHERE status = 'active')::integer AS active_count,
-           COUNT(*) FILTER (WHERE status = 'completed')::integer AS completed_count,
-           COUNT(*) FILTER (WHERE status IN ('cancelled', 'rejected'))::integer AS cancelled_count,
+           COALESCE(SUM(CASE WHEN status IN ('pending', 'under_review') THEN 1 ELSE 0 END), 0) AS pending_count,
+           COALESCE(SUM(CASE WHEN status IN ('approved', 'confirmed') THEN 1 ELSE 0 END), 0) AS confirmed_count,
+           COALESCE(SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END), 0) AS active_count,
+           COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0) AS completed_count,
+           COALESCE(SUM(CASE WHEN status IN ('cancelled', 'rejected') THEN 1 ELSE 0 END), 0) AS cancelled_count,
            COALESCE(SUM(CASE WHEN status IN ('approved','confirmed','active','completed')
-             THEN GREATEST(0, final_total_bdt - paid_rental_bdt) ELSE 0 END), 0)::text AS outstanding_bdt
+             THEN CASE WHEN final_total_bdt - paid_rental_bdt > 0 THEN final_total_bdt - paid_rental_bdt ELSE 0 END ELSE 0 END), 0) AS outstanding_bdt
          FROM bookings
          WHERE created_at BETWEEN $1::timestamptz AND $2::timestamptz`,
         [fromIso, toIso]
@@ -43,16 +43,16 @@ export async function getAdminDashboardAnalytics(dateFrom?: string, dateTo?: str
       // Security deposits are NEVER counted as rental revenue
       dbQuery<{ total_revenue: string; held_deposits: string }>(
         `SELECT
-           COALESCE(SUM(CASE WHEN payment_category <> 'security_deposit' AND status = 'completed' THEN amount_bdt ELSE 0 END), 0)::text AS total_revenue,
-           COALESCE(SUM(CASE WHEN payment_category = 'security_deposit' AND status = 'completed' THEN amount_bdt ELSE 0 END), 0)::text AS held_deposits
+           COALESCE(SUM(CASE WHEN payment_category <> 'security_deposit' AND status = 'completed' THEN amount_bdt ELSE 0 END), 0) AS total_revenue,
+           COALESCE(SUM(CASE WHEN payment_category = 'security_deposit' AND status = 'completed' THEN amount_bdt ELSE 0 END), 0) AS held_deposits
          FROM payments
          WHERE paid_at BETWEEN $1::timestamptz AND $2::timestamptz`,
         [fromIso, toIso]
       ),
       dbQuery<{ total_expenses: string; maintenance_expenses: string }>(
         `SELECT
-           COALESCE(SUM(amount_bdt), 0)::text AS total_expenses,
-           COALESCE(SUM(CASE WHEN category IN ('repairs','servicing') THEN amount_bdt ELSE 0 END), 0)::text AS maintenance_expenses
+           COALESCE(SUM(amount_bdt), 0) AS total_expenses,
+           COALESCE(SUM(CASE WHEN category IN ('repairs','servicing') THEN amount_bdt ELSE 0 END), 0) AS maintenance_expenses
          FROM expenses
          WHERE expense_date BETWEEN $1::date AND $2::date`,
         [fromIso.slice(0, 10), toIso.slice(0, 10)]
@@ -67,15 +67,15 @@ export async function getAdminDashboardAnalytics(dateFrom?: string, dateTo?: str
         `SELECT
            v.id AS vehicle_id,
            v.name_en,
-           COUNT(DISTINCT b.id) FILTER (WHERE b.status IN ('confirmed','active','completed'))::integer AS booking_count,
+           COUNT(DISTINCT CASE WHEN b.status IN ('confirmed','active','completed') THEN b.id END) AS booking_count,
            COALESCE((
              SELECT SUM(p.amount_bdt) FROM payments p
              JOIN bookings pb ON pb.id = p.booking_id
              WHERE pb.vehicle_id = v.id AND p.payment_category <> 'security_deposit' AND p.status = 'completed'
-           ), 0)::text AS revenue_bdt,
+           ), 0) AS revenue_bdt,
            COALESCE((
              SELECT SUM(e.amount_bdt) FROM expenses e WHERE e.vehicle_id = v.id
-           ), 0)::text AS expense_bdt
+           ), 0) AS expense_bdt
          FROM vehicles v
          LEFT JOIN bookings b ON b.vehicle_id = v.id
          WHERE v.operational_status <> 'archived'

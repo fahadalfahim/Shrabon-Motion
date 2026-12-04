@@ -1,4 +1,4 @@
-import { isDatabaseConfigured } from '@/lib/db/postgres';
+import { isDatabaseReady } from '@/lib/db/postgres';
 import { getAllWebsiteContent } from '@/modules/cms/service';
 import type { Locale } from '@/types';
 
@@ -50,7 +50,7 @@ export interface PublicCmsBundle {
 }
 
 export async function loadPublicCms(locale: Locale): Promise<PublicCmsBundle> {
-  if (!isDatabaseConfigured()) {
+  if (!(await isDatabaseReady())) {
     return {
       configured: false,
       brand: {
