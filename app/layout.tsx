@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Noto_Sans_Bengali } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/components/providers/AppProvider';
+import { AmbientCarStage } from '@/components/motion/AmbientCarStage';
 import { InstallPromptSheet } from '@/components/pwa/InstallPromptSheet';
 import { getRequestLocale } from '@/lib/i18n/server';
 
@@ -81,9 +82,12 @@ export default async function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="crystal-canvas min-h-dvh antialiased selection:bg-white/25">
+      <body className="crystal-canvas min-h-dvh antialiased selection:bg-white/25 relative">
         <AppProvider initialLocale={locale}>
-          {children}
+          <AmbientCarStage />
+          <div className="relative z-10 min-h-dvh">
+            {children}
+          </div>
           <InstallPromptSheet />
         </AppProvider>
       </body>

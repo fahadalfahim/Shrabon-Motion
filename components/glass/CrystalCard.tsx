@@ -27,7 +27,7 @@ export function CrystalCard({
 
   return (
     <div
-      className={`${surfaceClass} rounded-2xl overflow-hidden min-w-0 transition-transform duration-200 ${
+      className={`${surfaceClass} rounded-[24px] overflow-hidden min-w-0 transition-transform duration-200 ${
         interactive ? 'hover:-translate-y-1' : ''
       } ${className}`}
       {...props}

@@ -99,10 +99,38 @@ export function VehicleDetailClient({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-      {/* Left: Studio Gallery + Description + Features + Terms */}
+      {/* Left: Studio Gallery -> Core Narrative & Specs -> Equipped Features */}
       <div className="lg:col-span-7 space-y-6 min-w-0">
+        {/* Top Unified Vehicle Headline & Daily Rate Banner */}
+        <CrystalCard elevated className="p-5 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted)] font-semibold">
+                  {vehicle.brand} • {vehicle.category} • {vehicle.year}
+                </span>
+                <CrystalBadge tone={vehicle.effective_status === 'available' ? 'success' : 'warning'}>
+                  {messages.cars.status[vehicle.effective_status || 'available']}
+                </CrystalBadge>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{name}</h1>
+            </div>
+            <div className="glass-surface rounded-2xl px-4 py-2.5 shrink-0 text-right">
+              <div className="text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                Daily Rate
+              </div>
+              <div className="text-xl sm:text-2xl font-bold tracking-tight">
+                ৳{vehicle.base_daily_rate_bdt.toLocaleString()}
+              </div>
+            </div>
+          </div>
+          <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed mt-3">
+            {description}
+          </p>
+        </CrystalCard>
+
         <CrystalCard elevated className="p-3 sm:p-4 space-y-3">
-          <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-black/50">
+          <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-black/50">
             <img src={activeImg} alt={name} className="w-full h-full object-cover" />
           </div>
           {images.length > 1 ? (
@@ -112,7 +140,7 @@ export function VehicleDetailClient({
                   key={img.id}
                   type="button"
                   onClick={() => setActiveImg(img.url)}
-                  className={`aspect-video rounded-lg overflow-hidden border transition-all cursor-pointer ${
+                  className={`aspect-video rounded-xl overflow-hidden border transition-all cursor-pointer active:scale-95 ${
                     activeImg === img.url
                       ? 'border-[var(--cta-primary-border)] ring-2 ring-[var(--focus-ring)]'
                       : 'border-[var(--glass-border-subtle)] opacity-75 hover:opacity-100'
@@ -126,23 +154,11 @@ export function VehicleDetailClient({
         </CrystalCard>
 
         <CrystalCard className="p-5 sm:p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span className="text-xs uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                {vehicle.brand} • {vehicle.category} • {vehicle.year}
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mt-1">{name}</h1>
-            </div>
-            <CrystalBadge tone={vehicle.effective_status === 'available' ? 'success' : 'warning'}>
-              {messages.cars.status[vehicle.effective_status || 'available']}
-            </CrystalBadge>
-          </div>
-          <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-            {description}
-          </p>
-
-          {/* Specs Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+          <h2 className="text-sm uppercase tracking-[0.14em] text-[var(--text-muted)] font-semibold">
+            {locale === 'bn' ? 'প্রযুক্তিগত বিবরণ' : 'Technical Specifications'}
+          </h2>
+          {/* Core Balanced 3-Column Spec Matrix */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="glass-surface rounded-xl p-3">
               <div className="text-[11px] uppercase text-[var(--text-muted)]">Transmission</div>
               <div className="text-sm font-semibold uppercase mt-0.5">{vehicle.transmission}</div>
@@ -151,7 +167,7 @@ export function VehicleDetailClient({
               <div className="text-[11px] uppercase text-[var(--text-muted)]">Fuel / Power</div>
               <div className="text-sm font-semibold capitalize mt-0.5">{vehicle.fuel_type}</div>
             </div>
-            <div className="glass-surface rounded-xl p-3">
+            <div className="glass-surface rounded-xl p-3 col-span-2 sm:col-span-1">
               <div className="text-[11px] uppercase text-[var(--text-muted)]">Seating &amp; Luggage</div>
               <div className="text-sm font-semibold mt-0.5">
                 {vehicle.seats} Seats • {vehicle.luggage_capacity} Bags
