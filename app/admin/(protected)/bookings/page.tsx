@@ -202,7 +202,13 @@ export default function AdminBookingsPage() {
                     </div>
                     <div className="text-xs text-[var(--text-secondary)]">
                       {b.customer_name} • {b.customer_phone} • {b.pickup_location}
+                      {b.dropoff_location ? ` → ${b.dropoff_location}` : ''}
                     </div>
+                    {b.customer_notes ? (
+                      <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                        {b.customer_notes}
+                      </div>
+                    ) : null}
                     <div className="text-xs text-[var(--text-muted)] mt-0.5">
                       {new Date(b.pickup_datetime).toLocaleString()} →{' '}
                       {new Date(b.return_datetime).toLocaleString()}

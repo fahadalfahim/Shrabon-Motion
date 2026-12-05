@@ -58,8 +58,8 @@ export function MfsPaymentSelector({
             title: locale === 'bn' ? 'হ্যান্ডওভারে নগদ / পেমেন্ট' : 'Cash / Pay on Handover',
             subtitle: locale === 'bn' ? 'গাড়ি হস্তান্তরের সময় পরিশোধ' : 'Confirm request first, pay at handover',
             icon: (
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg glass-surface-elevated">
-                <Banknote className="w-4 h-4" />
+              <span className="inline-flex items-center justify-center w-10 h-10 rounded-xl glass-surface-elevated shrink-0">
+                <Banknote className="w-5 h-5" />
               </span>
             ),
           },
@@ -69,21 +69,21 @@ export function MfsPaymentSelector({
       id: 'bkash',
       title: 'bKash',
       subtitle: locale === 'bn' ? 'মার্চেন্ট / পার্সোনাল *247#' : 'Instant MFS (*247#)',
-      icon: <BkashLogo />,
+      icon: <BkashLogo iconOnly />,
       accent: MFS_PROVIDER_INFO.bkash.accentBorder,
     },
     {
       id: 'nagad',
       title: 'Nagad',
       subtitle: locale === 'bn' ? 'মার্চেন্ট / পার্সোনাল *167#' : 'Instant MFS (*167#)',
-      icon: <NagadLogo />,
+      icon: <NagadLogo iconOnly />,
       accent: MFS_PROVIDER_INFO.nagad.accentBorder,
     },
     {
       id: 'rocket',
       title: 'Rocket',
       subtitle: locale === 'bn' ? 'DBBL রকেট *322#' : 'DBBL Mobile (*322#)',
-      icon: <RocketLogo />,
+      icon: <RocketLogo iconOnly />,
       accent: MFS_PROVIDER_INFO.rocket.accentBorder,
     },
   ];

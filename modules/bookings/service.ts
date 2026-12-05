@@ -28,6 +28,7 @@ export interface CreateGuestBookingInput {
   customerPhone: string;
   customerEmail?: string;
   drivingLicenseDetails?: string;
+  handoverPreferenceNote?: string;
   customerNotes?: string;
   couponCode?: string;
   mfsPayment?: {
@@ -71,6 +72,15 @@ export async function submitGuestBooking(input: CreateGuestBookingInput): Promis
     ? new Date(Date.now() + settings.holdDurationMinutes * 60 * 1000).toISOString()
     : null;
 
+  const normalizedNotes = [
+    input.handoverPreferenceNote?.trim()
+      ? `Handover Preference: ${input.handoverPreferenceNote.trim()}`
+      : '',
+    input.customerNotes?.trim() || '',
+  ]
+    .filter(Boolean)
+    .join(' | ');
+
   const rpcRes = await dbQuery<{ result: { booking_id: string; booking_code: string; status: BookingStatus } }>(
     `SELECT create_guest_booking_atomic(
       $1::uuid, $2::text, $3::text,
@@ -97,7 +107,7 @@ export async function submitGuestBooking(input: CreateGuestBookingInput): Promis
       normalizedPhone,
       input.customerEmail?.trim() || '',
       input.drivingLicenseDetails?.trim() || '',
-      input.customerNotes?.trim() || '',
+      normalizedNotes,
       priceBreakdown.coupon_code || '',
       holdActive,
       holdExpiresAt,
@@ -266,6 +276,7 @@ export async function getGuestBookingByTrackingToken(rawToken: string) {
       paid_rental_bdt: Number(row.paid_rental_bdt),
       paid_deposit_bdt: Number(row.paid_deposit_bdt),
       late_fee_bdt: Number(row.late_fee_bdt),
+      customer_notes: row.customer_notes ?? null,
       created_at: row.created_at,
     },
     vehicle: {

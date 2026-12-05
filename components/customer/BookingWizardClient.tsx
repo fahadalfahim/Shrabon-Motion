@@ -69,6 +69,7 @@ export function BookingWizardClient({
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [drivingLicenseDetails, setDrivingLicenseDetails] = useState('');
+  const [handoverPreferenceNote, setHandoverPreferenceNote] = useState('Banani Hub Pickup');
   const [couponCode, setCouponCode] = useState('');
   const [customerNotes, setCustomerNotes] = useState('');
   const [checkoutMethod, setCheckoutMethod] = useState<SelectedCheckoutMethod>('pay_later');
@@ -158,6 +159,7 @@ export function BookingWizardClient({
           customerPhone,
           customerEmail: customerEmail || undefined,
           drivingLicenseDetails: drivingLicenseDetails || undefined,
+          handoverPreferenceNote: handoverPreferenceNote.trim() || undefined,
           customerNotes: customerNotes || undefined,
           couponCode: couponCode.trim() || undefined,
           mfsPayment:
@@ -289,46 +291,118 @@ export function BookingWizardClient({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <CrystalField label={`${messages.booking.pickupLocation} *`}>
-              <CrystalInput
-                list="shrabon-pickup-locations"
-                value={pickupLocation}
-                onChange={(e) => setPickupLocation(e.target.value)}
-                required
-              />
-              <datalist id="shrabon-pickup-locations">
-                {defaultPickupLocations.map((loc) => (
-                  <option key={loc} value={loc} />
-                ))}
-              </datalist>
+            <CrystalField
+              label={`${messages.booking.pickupLocation} *`}
+              hint={locale === 'bn' ? 'যেকোনো ঠিকানা লিখুন বা নিচে ট্যাপ করুন' : 'Type any pickup address or tap a preset'}
+            >
+              <div className="space-y-2">
+                <CrystalInput
+                  type="text"
+                  value={pickupLocation}
+                  onChange={(e) => setPickupLocation(e.target.value)}
+                  placeholder="Type exact pickup address (e.g. Banani Road 11, Dhaka)..."
+                  required
+                />
+                {defaultPickupLocations.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {defaultPickupLocations.map((loc) => (
+                      <button
+                        key={loc}
+                        type="button"
+                        onClick={() => setPickupLocation(loc)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-transform active:scale-95 cursor-pointer ${
+                          pickupLocation === loc
+                            ? 'glass-surface-elevated border-[var(--glass-border-strong)] text-[var(--text-primary)]'
+                            : 'glass-interactive border-[var(--glass-border)] text-[var(--text-muted)]'
+                        }`}
+                      >
+                        {loc.split('—')[0].trim()}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
             </CrystalField>
-            <CrystalField label={messages.booking.dropoffLocation}>
-              <CrystalInput
-                value={dropoffLocation}
-                onChange={(e) => setDropoffLocation(e.target.value)}
-                placeholder="Same as pickup or specify"
-              />
+            <CrystalField
+              label={messages.booking.dropoffLocation}
+              hint={locale === 'bn' ? 'যেকোনো গন্তব্য লিখুন বা খালি রাখুন' : 'Type any drop-off address or leave blank'}
+            >
+              <div className="space-y-2">
+                <CrystalInput
+                  type="text"
+                  value={dropoffLocation}
+                  onChange={(e) => setDropoffLocation(e.target.value)}
+                  placeholder="Type drop-off address or city (or same as pickup)..."
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {['Airport Terminal', 'Banani Hub', 'Gulshan 2', 'Dhanmondi', 'Uttara'].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => setDropoffLocation(preset)}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-transform active:scale-95 cursor-pointer ${
+                        dropoffLocation === preset
+                          ? 'glass-surface-elevated border-[var(--glass-border-strong)] text-[var(--text-primary)]'
+                          : 'glass-interactive border-[var(--glass-border)] text-[var(--text-muted)]'
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </CrystalField>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {bookingSettings.enableDeliveryChoice ? (
-              <CrystalField label={messages.booking.deliveryPreference}>
-                <CrystalSelect
-                  value={deliveryPreference}
-                  onChange={(e) =>
-                    setDeliveryPreference(e.target.value as typeof deliveryPreference)
-                  }
-                >
-                  <option value="pickup_hub">Banani Hub Pickup (৳0)</option>
-                  <option value="dhaka_delivery">
-                    Dhaka City Delivery (+৳{vehicle.delivery_charge_bdt.toLocaleString()})
-                  </option>
-                  <option value="airport_pickup">
-                    Shahjalal Airport Pickup (+৳{vehicle.delivery_charge_bdt.toLocaleString()})
-                  </option>
-                  <option value="chauffeur_included">Chauffeur Direct Dispatch (৳0)</option>
-                </CrystalSelect>
+              <CrystalField
+                label={messages.booking.deliveryPreference}
+                hint={locale === 'bn' ? 'নিজের পছন্দমতো লিখে দিন ও টায়ার বেছে নিন' : 'Type handover instructions & choose pricing tier'}
+              >
+                <div className="space-y-2">
+                  <CrystalInput
+                    type="text"
+                    value={handoverPreferenceNote}
+                    onChange={(e) => setHandoverPreferenceNote(e.target.value)}
+                    placeholder="Type handover preference (e.g. Meet at Gate 2, Home delivery)..."
+                    required
+                  />
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: 'pickup_hub', label: 'Banani Hub (৳0)', note: 'Banani Hub Pickup' },
+                        {
+                          id: 'dhaka_delivery',
+                          label: `Dhaka Delivery (+৳${vehicle.delivery_charge_bdt.toLocaleString()})`,
+                          note: 'Dhaka Doorstep Delivery',
+                        },
+                        {
+                          id: 'airport_pickup',
+                          label: `Airport (+৳${vehicle.delivery_charge_bdt.toLocaleString()})`,
+                          note: 'Hazrat Shahjalal Airport Pickup',
+                        },
+                        { id: 'chauffeur_included', label: 'Chauffeur Dispatch (৳0)', note: 'Chauffeur Direct Dispatch' },
+                      ] as const
+                    ).map((tier) => (
+                      <button
+                        key={tier.id}
+                        type="button"
+                        onClick={() => {
+                          setDeliveryPreference(tier.id);
+                          setHandoverPreferenceNote(tier.note);
+                        }}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-transform active:scale-95 cursor-pointer ${
+                          deliveryPreference === tier.id
+                            ? 'glass-surface-elevated border-[var(--glass-border-strong)] text-[var(--text-primary)] font-semibold'
+                            : 'glass-interactive border-[var(--glass-border)] text-[var(--text-muted)]'
+                        }`}
+                      >
+                        {tier.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </CrystalField>
             ) : null}
 

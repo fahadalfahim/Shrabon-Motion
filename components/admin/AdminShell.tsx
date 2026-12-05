@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -72,6 +72,15 @@ export function AdminShell({
   const [collapsed, setCollapsed] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [fabOpen, setFabOpen] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    ADMIN_NAV.slice(0, 8).forEach((item) => router.prefetch(item.href));
+  }, [router]);
 
   const handleLogout = async () => {
     await fetch('/api/admin/auth/logout', { method: 'POST' });
@@ -88,8 +97,9 @@ export function AdminShell({
     { href: '/admin/reports', label: 'Reports' },
   ];
 
+  const effectivePath = pendingHref ?? pathname;
   const isActive = (href: string) =>
-    href === '/admin' ? pathname === '/admin' : pathname.startsWith(href);
+    href === '/admin' ? effectivePath === '/admin' : effectivePath.startsWith(href);
 
   return (
     <div className="min-h-dvh flex flex-col gap-3 p-2.5 sm:p-4 lg:p-5 pb-28 lg:pb-24">
@@ -241,15 +251,18 @@ export function AdminShell({
                     <Link
                       key={item.href}
                       href={item.href}
+                      prefetch
+                      onPointerDown={() => setPendingHref(item.href)}
+                      onClick={() => setPendingHref(item.href)}
                       title={item.label}
                       className={`relative min-h-[42px] px-3 rounded-full flex items-center ${
                         collapsed ? 'justify-center' : 'justify-between'
-                      } gap-2.5 text-xs font-medium transition-transform active:scale-95`}
+                      } gap-2.5 text-xs font-medium transition-transform active:scale-95 touch-manipulation`}
                     >
                       {active ? (
                         <motion.span
                           layoutId="admin-rail-pill"
-                          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                          transition={{ type: 'spring', stiffness: 680, damping: 32, mass: 0.42 }}
                           className="skeuo-dial absolute inset-0.5 rounded-full"
                         />
                       ) : null}
@@ -356,14 +369,17 @@ export function AdminShell({
               <Link
                 key={tab.href}
                 href={tab.href}
-                className={`relative px-4 py-2 rounded-full text-xs font-medium transition-transform active:scale-95 ${
+                prefetch
+                onPointerDown={() => setPendingHref(tab.href)}
+                onClick={() => setPendingHref(tab.href)}
+                className={`relative px-4 py-2 rounded-full text-xs font-medium transition-transform active:scale-95 touch-manipulation ${
                   active ? 'text-[#0a0a0d] font-bold' : 'text-white/75 hover:text-white'
                 }`}
               >
                 {active ? (
                   <motion.span
                     layoutId="admin-bottom-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                    transition={{ type: 'spring', stiffness: 700, damping: 32, mass: 0.42 }}
                     className="skeuo-dial absolute inset-0 rounded-full"
                   />
                 ) : null}
@@ -403,16 +419,32 @@ export function AdminShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className="relative min-h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium active:scale-90 transition-transform"
+                prefetch
+                onPointerDown={() => {
+                  setPendingHref(item.href);
+                  setFabOpen(false);
+                }}
+                onClick={() => {
+                  setPendingHref(item.href);
+                  setFabOpen(false);
+                }}
+                className="relative min-h-[50px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium touch-manipulation"
               >
                 {active ? (
                   <motion.span
                     layoutId="admin-mobile-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                    transition={{ type: 'spring', stiffness: 720, damping: 32, mass: 0.42 }}
                     className="absolute inset-1 rounded-xl bg-white/15 border border-white/25"
                   />
                 ) : null}
-                <Icon className={`relative z-10 w-4 h-4 ${active ? 'text-white' : 'text-[var(--skeuo-bezel-muted)]'}`} />
+                <motion.div
+                  animate={active ? { y: -2, scale: 1.15 } : { y: 0, scale: 1 }}
+                  whileTap={{ scale: 0.78 }}
+                  transition={{ type: 'spring', stiffness: 720, damping: 32, mass: 0.42 }}
+                  className="relative z-10"
+                >
+                  <Icon className={`w-4 h-4 transition-colors duration-100 ${active ? 'text-white' : 'text-[var(--skeuo-bezel-muted)]'}`} />
+                </motion.div>
                 <span className={`relative z-10 ${active ? 'text-white font-semibold' : 'text-[var(--skeuo-bezel-muted)]'}`}>
                   {item.label}
                 </span>
@@ -451,16 +483,32 @@ export function AdminShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className="relative min-h-[48px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium active:scale-90 transition-transform"
+                prefetch
+                onPointerDown={() => {
+                  setPendingHref(item.href);
+                  setFabOpen(false);
+                }}
+                onClick={() => {
+                  setPendingHref(item.href);
+                  setFabOpen(false);
+                }}
+                className="relative min-h-[50px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium touch-manipulation"
               >
                 {active ? (
                   <motion.span
                     layoutId="admin-mobile-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                    transition={{ type: 'spring', stiffness: 720, damping: 32, mass: 0.42 }}
                     className="absolute inset-1 rounded-xl bg-white/15 border border-white/25"
                   />
                 ) : null}
-                <Icon className={`relative z-10 w-4 h-4 ${active ? 'text-white' : 'text-[var(--skeuo-bezel-muted)]'}`} />
+                <motion.div
+                  animate={active ? { y: -2, scale: 1.15 } : { y: 0, scale: 1 }}
+                  whileTap={{ scale: 0.78 }}
+                  transition={{ type: 'spring', stiffness: 720, damping: 32, mass: 0.42 }}
+                  className="relative z-10"
+                >
+                  <Icon className={`w-4 h-4 transition-colors duration-100 ${active ? 'text-white' : 'text-[var(--skeuo-bezel-muted)]'}`} />
+                </motion.div>
                 <span className={`relative z-10 ${active ? 'text-white font-semibold' : 'text-[var(--skeuo-bezel-muted)]'}`}>
                   {item.label}
                 </span>

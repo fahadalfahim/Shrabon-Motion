@@ -20,6 +20,7 @@ const createBookingSchema = z.object({
   customerPhone: z.string().min(8).max(30),
   customerEmail: z.string().email().optional().or(z.literal('')),
   drivingLicenseDetails: z.string().max(120).optional(),
+  handoverPreferenceNote: z.string().max(300).optional(),
   customerNotes: z.string().max(1000).optional(),
   couponCode: z.string().max(40).optional(),
   mfsPayment: z
@@ -89,6 +90,7 @@ export async function POST(req: NextRequest) {
       customerPhone: parsed.data.customerPhone,
       customerEmail: parsed.data.customerEmail || undefined,
       drivingLicenseDetails: parsed.data.drivingLicenseDetails,
+      handoverPreferenceNote: parsed.data.handoverPreferenceNote || undefined,
       customerNotes: parsed.data.customerNotes,
       couponCode: parsed.data.couponCode,
       mfsPayment: parsed.data.mfsPayment,

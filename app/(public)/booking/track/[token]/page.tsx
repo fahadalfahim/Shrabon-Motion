@@ -73,6 +73,7 @@ export default async function GuestBookingTrackPage({
                 </div>
                 <div className="text-xs text-[var(--text-secondary)]">
                   {b.pickup_location}
+                  {b.dropoff_location ? ` → ${b.dropoff_location}` : ''}
                 </div>
               </div>
             </div>
@@ -88,6 +89,11 @@ export default async function GuestBookingTrackPage({
               <div className="text-xs text-[var(--text-muted)]">
                 Guest: {b.customer_name} ({b.customer_phone_masked})
               </div>
+              {b.customer_notes ? (
+                <div className="text-xs text-[var(--text-secondary)] pt-0.5">
+                  <strong>Notes:</strong> {b.customer_notes}
+                </div>
+              ) : null}
             </div>
           </div>
 
