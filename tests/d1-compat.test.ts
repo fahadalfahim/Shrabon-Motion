@@ -310,4 +310,58 @@ describe('Cloudflare D1 Compatibility & Edge Exports', () => {
     expect(xlsxBytes[0]).toBe(0x50);
     expect(xlsxBytes[1]).toBe(0x4b);
   });
+
+  it('executes Super Admin transfer & Gmail staff queries cleanly on Cloudflare D1', async () => {
+    const inserted = await d1Query<{ id: string }>(
+      d1,
+      `INSERT INTO profiles (email, full_name, phone, role_id, password_hash, is_active)
+       VALUES ($1, $2, $3, $4, NULL, true)
+       RETURNING id`,
+      ['newowner@gmail.com', 'New Owner', '+8801760366666', 'role-super-admin']
+    );
+    const newId = inserted.rows[0]?.id;
+    expect(newId).toBeTruthy();
+
+    await d1Query(
+      d1,
+      `INSERT INTO notification_preferences (profile_id) VALUES ($1) ON CONFLICT DO NOTHING`,
+      [newId]
+    );
+
+    const cntRes = await d1Query<{ cnt: number }>(
+      d1,
+      `SELECT COUNT(*)::integer AS cnt
+       FROM profiles p
+       JOIN staff_roles sr ON sr.id = p.role_id
+       WHERE sr.slug = 'super_admin' AND p.is_active = true AND p.id <> $1`,
+      ['prof-test-admin']
+    );
+    expect(Number(cntRes.rows[0]?.cnt)).toBeGreaterThanOrEqual(1);
+
+    const staffList = await d1Query<{ email: string; password_present: number; is_active: boolean }>(
+      d1,
+      `SELECT p.id, p.email, p.full_name, p.phone, p.is_active,
+              (p.password_hash IS NOT NULL) AS password_present,
+              p.last_login_at, p.created_at,
+              sr.id AS role_id, sr.slug AS role_slug, sr.name AS role_name
+       FROM profiles p
+       JOIN staff_roles sr ON sr.id = p.role_id
+       ORDER BY p.created_at ASC`
+    );
+    const ownerRow = staffList.rows.find((r) => r.email === 'newowner@gmail.com');
+    expect(ownerRow?.is_active).toBe(true);
+    expect(Boolean(ownerRow?.password_present)).toBe(false);
+
+    await d1Query(
+      d1,
+      `UPDATE profiles SET is_active = false, updated_at = now() WHERE id = $1`,
+      ['prof-test-admin']
+    );
+    await d1Query(
+      d1,
+      `INSERT INTO audit_logs (actor_id, actor_email, actor_type, action, entity_type, entity_id, ip_address, before_state, after_state)
+       VALUES ($1::uuid, $2, 'admin', 'staff.super_admin_transferred', 'profiles', $3, $4, $5::jsonb, $6::jsonb)`,
+      ['prof-test-admin', 'd1test@shrabonmotion.com', newId, null, JSON.stringify({ from: 'old' }), JSON.stringify({ to: 'newowner@gmail.com' })]
+    );
+  });
 });

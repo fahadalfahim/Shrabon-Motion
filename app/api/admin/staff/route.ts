@@ -1,33 +1,37 @@
+import { isIP } from 'node:net';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAdminSession } from '@/lib/auth/admin-session';
-import { dbQuery } from '@/lib/db/postgres';
+import { getCloudflareD1Binding } from '@/lib/db/d1-compat';
 import { apiError } from '@/lib/http/api';
+import { readLimitedBody } from '@/lib/http/body';
 import { entityIdSchema } from '@/lib/validation/ids';
-import { hashPassword } from '@/lib/security/tokens';
+import {
+  createStaffAccount,
+  listStaffAndRoles,
+  updateStaffAccount,
+} from '@/modules/staff/service';
 
 const staffSchema = z.object({
-  email: z.string().email(),
-  fullName: z.string().min(2).max(120),
-  phone: z.string().max(30).optional(),
+  email: z.string().trim().email().max(254),
+  fullName: z.string().trim().min(2).max(120),
+  phone: z.string().trim().max(30).optional(),
   roleId: entityIdSchema,
-  password: z.string().min(10).max(1024),
+  password: z.string().min(10).max(1024).optional().or(z.literal('')),
 });
+
+async function getClientIp(req: NextRequest): Promise<string | null> {
+  const edgeIp = (await getCloudflareD1Binding()) ? req.headers.get('cf-connecting-ip') : null;
+  return edgeIp && isIP(edgeIp) ? edgeIp : null;
+}
 
 export async function GET() {
   try {
     await requireAdminSession('staff.manage');
-    const [staff, roles] = await Promise.all([
-      dbQuery(
-        `SELECT p.id, p.email, p.full_name, p.phone, p.is_active, p.last_login_at, p.created_at,
-                sr.id AS role_id, sr.slug AS role_slug, sr.name AS role_name
-         FROM profiles p
-         JOIN staff_roles sr ON sr.id = p.role_id
-         ORDER BY p.created_at ASC`
-      ),
-      dbQuery(`SELECT id, slug, name, description FROM staff_roles ORDER BY name ASC`),
-    ]);
-    return NextResponse.json({ staff: staff.rows, roles: roles.rows });
+    const data = await listStaffAndRoles();
+    return NextResponse.json(data, {
+      headers: { 'Cache-Control': 'private, no-store, no-cache, must-revalidate' },
+    });
   } catch (err) {
     return apiError(err);
   }
@@ -36,34 +40,27 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   try {
     const session = await requireAdminSession('staff.manage');
-    const body = await req.json();
+    const bytes = await readLimitedBody(req, 16 * 1024);
+    const body: unknown = JSON.parse(new TextDecoder().decode(bytes));
     const parsed = staffSchema.safeParse(body);
     if (!parsed.success) {
-      return NextResponse.json({ error: parsed.error.issues[0]?.message || 'Invalid staff input' }, { status: 400 });
+      return NextResponse.json(
+        { error: parsed.error.issues[0]?.message || 'Invalid staff input' },
+        { status: 400 }
+      );
     }
 
-    const hash = hashPassword(parsed.data.password);
-    const res = await dbQuery<{ id: string }>(
-      `INSERT INTO profiles (email, full_name, phone, role_id, password_hash, is_active)
-       VALUES ($1, $2, $3, $4, $5, true)
-       RETURNING id`,
-      [
-        parsed.data.email.trim().toLowerCase(),
-        parsed.data.fullName.trim(),
-        parsed.data.phone?.trim() || null,
-        parsed.data.roleId,
-        hash,
-      ]
-    );
-    await dbQuery(`INSERT INTO notification_preferences (profile_id) VALUES ($1) ON CONFLICT DO NOTHING`, [
-      res.rows[0].id,
-    ]);
-    await dbQuery(
-      `INSERT INTO audit_logs (actor_id, actor_type, action, entity_type, entity_id, after_state)
-       VALUES ($1, 'admin', 'staff.created', 'profiles', $2, $3::jsonb)`,
-      [session.id, res.rows[0].id, JSON.stringify({ email: parsed.data.email, roleId: parsed.data.roleId })]
-    );
-    return NextResponse.json({ id: res.rows[0].id }, { status: 201 });
+    const ipAddress = await getClientIp(req);
+    const res = await createStaffAccount({
+      actor: session,
+      email: parsed.data.email,
+      fullName: parsed.data.fullName,
+      phone: parsed.data.phone,
+      roleId: parsed.data.roleId,
+      password: parsed.data.password || undefined,
+      ipAddress,
+    });
+    return NextResponse.json(res, { status: 201 });
   } catch (err) {
     return apiError(err);
   }
@@ -72,24 +69,30 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     const session = await requireAdminSession('staff.manage');
-    const parsed = z.object({
-      id: entityIdSchema, is_active: z.boolean().optional(), role_id: entityIdSchema.optional(),
-    }).strict().safeParse(await req.json());
+    const bytes = await readLimitedBody(req, 16 * 1024);
+    const body: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    const parsed = z
+      .object({
+        id: entityIdSchema,
+        is_active: z.boolean().optional(),
+        role_id: entityIdSchema.optional(),
+      })
+      .strict()
+      .safeParse(body);
+
     if (!parsed.success) {
-      return NextResponse.json({ error: 'Staff ID required.' }, { status: 400 });
+      return NextResponse.json({ error: 'Valid staff ID and update payload required.' }, { status: 400 });
     }
-    const body = parsed.data;
-    if (body.id === session.id && body.is_active === false) {
-      return NextResponse.json({ error: 'You cannot deactivate your own active admin account.' }, { status: 400 });
-    }
-    await dbQuery(
-      `UPDATE profiles
-       SET is_active = COALESCE($2, is_active),
-           role_id = COALESCE($3, role_id)
-       WHERE id = $1`,
-      [body.id, body.is_active ?? null, body.role_id ?? null]
-    );
-    return NextResponse.json({ ok: true });
+
+    const ipAddress = await getClientIp(req);
+    const res = await updateStaffAccount({
+      actor: session,
+      targetId: parsed.data.id,
+      isActive: parsed.data.is_active,
+      roleId: parsed.data.role_id,
+      ipAddress,
+    });
+    return NextResponse.json(res);
   } catch (err) {
     return apiError(err);
   }

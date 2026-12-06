@@ -41,6 +41,18 @@ export function apiError(err: unknown, fallbackStatus = 400) {
       { status: 404 }
     );
   }
+  if (msg.startsWith('SHRABON_CONFLICT:')) {
+    return NextResponse.json(
+      { error: msg.slice('SHRABON_CONFLICT:'.length).trim(), code: 'CONFLICT' },
+      { status: 409 }
+    );
+  }
+  if (msg.startsWith('SHRABON_BAD_REQUEST:')) {
+    return NextResponse.json(
+      { error: msg.slice('SHRABON_BAD_REQUEST:'.length).trim(), code: 'BAD_REQUEST' },
+      { status: 400 }
+    );
+  }
 
   return NextResponse.json({ error: fallbackStatus >= 500 ? 'Service temporarily unavailable.' : 'Unable to complete this request. Check your details and try again.' }, { status: fallbackStatus });
 }

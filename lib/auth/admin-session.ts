@@ -21,7 +21,10 @@ interface ProfileRow {
   role_name: string;
 }
 
-async function fetchProfileWithPermissionsById(userId: string): Promise<AdminUserSession | null> {
+async function fetchProfileWithPermissionsById(
+  userId: string,
+  expected?: { email?: string; roleSlug?: string }
+): Promise<AdminUserSession | null> {
   const res = await dbQuery<ProfileRow>(
     `SELECT p.id, p.email, p.full_name, p.is_active, sr.slug AS role_slug, sr.name AS role_name
      FROM profiles p
@@ -32,6 +35,12 @@ async function fetchProfileWithPermissionsById(userId: string): Promise<AdminUse
   );
   const profile = res.rows[0];
   if (!profile) return null;
+  if (expected?.email && profile.email.toLowerCase() !== expected.email.toLowerCase()) {
+    return null;
+  }
+  if (expected?.roleSlug && profile.role_slug !== expected.roleSlug) {
+    return null;
+  }
 
   const permRes = await dbQuery<{ permission: string }>(
     `SELECT rp.permission
@@ -59,19 +68,24 @@ export async function getAdminSession(): Promise<AdminUserSession | null> {
       if (supabase) {
         const { data } = await supabase.auth.getUser();
         if (data?.user?.id) {
-          const session = await fetchProfileWithPermissionsById(data.user.id);
+          const session = await fetchProfileWithPermissionsById(data.user.id, {
+            email: data.user.email ?? undefined,
+          });
           if (session) return session;
         }
       }
     }
 
-    // 2. Check signed HTTP-only PostgreSQL staff session cookie
+    // 2. Check signed HTTP-only PostgreSQL/D1 staff session cookie (enforces active status, email & role match)
     const cookieStore = await cookies();
     const rawCookie = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
     if (!rawCookie) return null;
     const payload = verifySessionToken(rawCookie);
     if (!payload) return null;
-    return await fetchProfileWithPermissionsById(payload.sub);
+    return await fetchProfileWithPermissionsById(payload.sub, {
+      email: payload.email,
+      roleSlug: payload.role,
+    });
   } catch {
     return null;
   }

@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   CreditCard,
   ShieldAlert,
+  ShieldCheck,
   Wrench,
 } from 'lucide-react';
 import { getAdminDashboardAnalytics } from '@/modules/reports/service';
@@ -349,7 +350,19 @@ export default async function AdminDashboardPage() {
       </div>
 
       {/* Quick Nav Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {hasPermission(session, 'staff.manage') && (
+          <Link
+            href="/admin/staff"
+            className="glass-interactive crystal-sheen rounded-2xl p-4 flex items-center justify-between gap-2 active:scale-[0.98] transition-transform"
+          >
+            <span className="flex items-center gap-2.5 text-sm font-semibold">
+              <ShieldCheck className="w-4 h-4 shrink-0 text-[var(--status-success-text)]" />
+              <span>Transfer / Share Super Gmail</span>
+            </span>
+            <ArrowUpRight className="w-4 h-4 shrink-0" />
+          </Link>
+        )}
         {hasPermission(session, 'payments.write') && (
           <Link
             href="/admin/payments"
