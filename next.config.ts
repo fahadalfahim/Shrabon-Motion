@@ -23,7 +23,14 @@ const nextConfig: NextConfig = {
         ...(process.env.NODE_ENV === 'production' ? [{ key: 'Strict-Transport-Security', value: 'max-age=31536000' }] : []),
       ],
     },
-    ...['/admin/:path*', '/api/admin/:path*', '/booking/:path*', '/api/bookings/:path*', '/api/cars'].map((source) => ({
+    ...['/admin', '/admin/:path*', '/api/admin/:path*'].map((source) => ({
+      source,
+      headers: [
+        { key: 'Cache-Control', value: 'private, no-store, no-cache, must-revalidate' },
+        { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' },
+      ],
+    })),
+    ...['/booking/:path*', '/api/bookings/:path*', '/api/cars'].map((source) => ({
       source, headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
     })),
     {

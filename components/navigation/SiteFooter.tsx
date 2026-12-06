@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Car, HelpCircle, Home, Phone, ShieldCheck, Smartphone } from 'lucide-react';
+import { ArrowUpRight, Car, HelpCircle, Home, Phone, Smartphone } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
 import { ShrabonLogo } from '@/components/navigation/ShrabonLogo';
 import { BkashLogo, NagadLogo, RocketLogo } from '@/components/payments/PaymentMethodIcons';
@@ -48,7 +48,6 @@ export function SiteFooter({
     { href: '/cars', label: locale === 'bn' ? 'ফ্লিট' : 'Fleet', icon: Car },
     { href: '/faq', label: locale === 'bn' ? 'প্রশ্ন' : 'FAQ', icon: HelpCircle },
     { href: '/contact', label: locale === 'bn' ? 'যোগাযোগ' : 'Contact', icon: Phone },
-    { href: '/admin/login', label: 'Admin', icon: ShieldCheck },
   ];
 
   return (
@@ -188,17 +187,6 @@ export function SiteFooter({
                   <Smartphone className="w-4 h-4 shrink-0" />
                   <span>iPhone Safari Add to Home Screen</span>
                 </motion.button>
-                <Link href="/admin/login" prefetch>
-                  <motion.span
-                    whileHover={{ x: 4 }}
-                    whileTap={{ scale: 0.94 }}
-                    transition={IOS_SPRING}
-                    className="inline-flex items-center gap-1.5 text-xs text-white/65 hover:text-white pt-1 touch-manipulation"
-                  >
-                    <span>Admin Sign In Portal</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </motion.span>
-                </Link>
               </div>
             </div>
           </div>

@@ -1,9 +1,9 @@
-const CACHE_NAME = 'shrabon-motion-shell-v3';
+const CACHE_NAME = 'ventures-travel-shell-v4';
 const SAFE_STATIC_ASSETS = [
   '/offline.html',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
-  '/icons/logo-mark.svg',
+  '/images/brand-logo.png',
   '/icons/apple-touch-icon.png',
 ];
 
@@ -17,7 +17,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('shrabon-motion-shell-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => (k.startsWith('shrabon-motion-shell-') || k.startsWith('ventures-travel-shell-')) && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -70,10 +70,10 @@ self.addEventListener('fetch', (event) => {
 // Real Admin Phone Push Notification Handler (Android Chrome + iOS Safari 16.4+ PWA)
 self.addEventListener('push', (event) => {
   let payload = {
-    title: 'Shrabon Motion',
+    title: 'Ventures Travel',
     body: 'New fleet or booking update.',
     url: '/admin/bookings',
-    tag: 'shrabon-motion-alert',
+    tag: 'ventures-travel-alert',
     icon: '/icons/icon-192.png',
     badge: '/icons/favicon-32.png',
   };
