@@ -37,13 +37,13 @@ export function InstallPromptSheet() {
           >
             <div className="ios-floating-dock crystal-sheen rounded-[24px] p-3.5 flex items-center gap-3">
               <img
-                src="/icons/apple-touch-icon.png"
-                alt="Shrabon App"
-                className="w-11 h-11 rounded-2xl border border-white/25 shrink-0"
+                src="/images/brand-logo.png"
+                alt="Ventures Travel App"
+                className="w-11 h-11 rounded-2xl bg-white p-0.5 border border-white/25 shrink-0 object-contain"
               />
               <div className="min-w-0 flex-1">
                 <div className="text-xs sm:text-sm font-bold text-white truncate">
-                  {locale === 'bn' ? 'Shrabon অ্যাপ ইনস্টল করুন' : 'Install Shrabon Mobile App'}
+                  {locale === 'bn' ? 'Ventures Travel অ্যাপ ইনস্টল করুন' : 'Install Ventures Travel App'}
                 </div>
                 <div className="text-[11px] text-white/70 leading-snug line-clamp-2">
                   {isIosSafari
@@ -89,14 +89,14 @@ export function InstallPromptSheet() {
         <div className="space-y-4">
           <div className="ios-floating-dock rounded-2xl p-4 flex items-center gap-3">
             <img
-              src="/icons/apple-touch-icon.png"
-              alt="Shrabon Motion App Icon"
-              className="w-12 h-12 rounded-2xl border border-white/25 shrink-0"
+              src="/images/brand-logo.png"
+              alt="Ventures Travel App Icon"
+              className="w-12 h-12 rounded-2xl bg-white p-1 border border-white/25 shrink-0 object-contain"
             />
             <div className="min-w-0">
-              <div className="font-semibold text-sm text-white">Shrabon Motion</div>
+              <div className="font-semibold text-sm text-white">Ventures Travel</div>
               <div className="text-xs text-white/70">
-                Short Name: Shrabon • Standalone Mobile App
+                Your Journey. Your Freedom. • Standalone Mobile App
               </div>
             </div>
           </div>
@@ -129,8 +129,8 @@ export function InstallPromptSheet() {
                     ? '"Install App" অথবা "Add to Home screen" অপশনটি চাপুন।'
                     : 'Tap "Install App" or "Add to Home screen".',
                   locale === 'bn'
-                    ? 'ফোনের হোম স্ক্রিন থেকে শর্টকাট হিসেবে Shrabon চালু করুন।'
-                    : 'Launch Shrabon directly from your Home Screen in full-screen app mode.',
+                    ? 'ফোনের হোম স্ক্রিন থেকে শর্টকাট হিসেবে Ventures চালু করুন।'
+                    : 'Launch Ventures Travel directly from your Home Screen in full-screen app mode.',
                 ].map((step, idx) => (
                   <li
                     key={idx}

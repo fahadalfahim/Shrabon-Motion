@@ -17,7 +17,7 @@ async function main() {
 
   const adminEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
   const adminPassword = process.env.ADMIN_BOOTSTRAP_PASSWORD?.trim();
-  const adminName = process.env.ADMIN_BOOTSTRAP_NAME?.trim() || 'Shrabon Super Admin';
+  const adminName = process.env.ADMIN_BOOTSTRAP_NAME?.trim() || 'Syed Rasekul Islam';
 
   if (!adminEmail || !adminPassword) {
     console.log('Skipping admin bootstrap: ADMIN_BOOTSTRAP_EMAIL / ADMIN_BOOTSTRAP_PASSWORD not set.');

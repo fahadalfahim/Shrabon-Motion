@@ -83,7 +83,7 @@ export default function AdminNotificationsPage() {
     if (!('Notification' in window) || !('serviceWorker' in navigator)) {
       toast({
         title: 'Push Unsupported',
-        description: 'On iPhone, add Shrabon Motion to your Home Screen via Safari first.',
+        description: 'On iPhone, add Ventures Travel to your Home Screen via Safari first.',
         variant: 'error',
       });
       return;
@@ -178,7 +178,7 @@ export default function AdminNotificationsPage() {
 
       {isIosSafari && !isStandalone ? (
         <CrystalCard className="p-4 border-[var(--status-warning-border)] text-xs sm:text-sm">
-          <strong>iPhone Notice:</strong> On iOS Safari, Web Push requires installing Shrabon Motion to your Home Screen first (Share → Add to Home Screen), then tapping Enable Push inside the installed app.
+          <strong>iPhone Notice:</strong> On iOS Safari, Web Push requires installing Ventures Travel to your Home Screen first (Share → Add to Home Screen), then tapping Enable Push inside the installed app.
         </CrystalCard>
       ) : null}
 

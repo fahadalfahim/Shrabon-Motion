@@ -1,8 +1,8 @@
 {
   "brand": {
-    "name": "Shrabon Motion",
-    "shortName": "Shrabon",
-    "tagline": "Crystal-Clear Mobility Across Bangladesh",
+    "name": "Ventures Travel",
+    "shortName": "Ventures",
+    "tagline": "Your Journey. Your Freedom. Car Rental & Travel Services Across Bangladesh",
     "currency": "BDT"
   },
   "nav": {
@@ -49,11 +49,11 @@
     "reviewsTitle": "Client Impressions",
     "faqTitle": "Frequently Asked Questions",
     "ctaTitle": "Ready for Refined Travel in Bangladesh?",
-    "ctaSubtitle": "Speak directly with our Banani concierge desk on WhatsApp or reserve online instantly.",
+    "ctaSubtitle": "Speak directly with our Khilkhet desk on WhatsApp (+880 1760-366666) or reserve online instantly.",
     "ctaButton": "Reserve a Vehicle"
   },
   "cars": {
-    "pageTitle": "Shrabon Motion Fleet",
+    "pageTitle": "Ventures Travel Fleet",
     "pageSubtitle": "Individually scheduled vehicles with transparent daily, weekly, and monthly BDT rates.",
     "searchPlaceholder": "Search model, brand, or specs...",
     "allCategories": "All Categories",
@@ -110,7 +110,7 @@
     },
     "success": {
       "title": "Rental Request Persisted",
-      "subtitle": "Your request is safely recorded in the Shrabon Motion ledger and our admin team has been alerted.",
+      "subtitle": "Your request is safely recorded in the Ventures Travel ledger and our admin team has been alerted.",
       "bookingId": "Booking ID",
       "statusPending": "Pending Review",
       "holdNotice": "Temporary Hold Active Until",
@@ -133,15 +133,15 @@
     }
   },
   "pwa": {
-    "installTitle": "Install Shrabon Motion App",
-    "installSubtitle": "Crystal-clear booking and instant fleet status right from your Home Screen.",
+    "installTitle": "Install Ventures Travel App",
+    "installSubtitle": "Your Journey. Your Freedom. Instant booking and fleet status from your Home Screen.",
     "installAndroid": "Install App",
-    "iosGuideTitle": "Add Shrabon Motion to iPhone Home Screen",
+    "iosGuideTitle": "Add Ventures Travel to iPhone Home Screen",
     "iosSteps": [
-      "Open Shrabon Motion in Safari.",
+      "Open Ventures Travel in Safari.",
       "Tap the Share button at the bottom bar.",
       "Scroll and tap \"Add to Home Screen\".",
-      "Confirm the name \"Shrabon\" and tap Add.",
+      "Confirm the name \"Ventures\" and tap Add.",
       "Launch from your Home Screen for full-screen standalone mode and Web Push support."
     ]
   }

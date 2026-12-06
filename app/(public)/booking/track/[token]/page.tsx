@@ -140,7 +140,7 @@ export default async function GuestBookingTrackPage({
             </a>
             <a
               href={`https://wa.me/${cms.brand.whatsapp.replace(/[^\d]/g, '')}?text=${encodeURIComponent(
-                `Hello Shrabon Motion, inquiry regarding booking ${b.booking_code}`
+                `Hello Ventures Travel, inquiry regarding booking ${b.booking_code}`
               )}`}
               target="_blank"
               rel="noopener noreferrer"
@@ -214,7 +214,7 @@ export default async function GuestBookingTrackPage({
 
         <div className="text-center">
           <Link href="/cars" className="text-xs text-[var(--text-muted)] hover:underline">
-            ← Browse Shrabon Motion Fleet
+            ← Browse Ventures Travel Fleet
           </Link>
         </div>
       </div>

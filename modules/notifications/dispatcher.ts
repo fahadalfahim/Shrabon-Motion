@@ -48,7 +48,7 @@ export interface ProviderStatusReport {
 export function getNotificationProviderStatus(): ProviderStatusReport {
   const vapidPublic = getRuntimeEnvVar('NEXT_PUBLIC_VAPID_PUBLIC_KEY') || null;
   const vapidPrivate = getRuntimeEnvVar('VAPID_PRIVATE_KEY') || null;
-  const vapidSubject = getRuntimeEnvVar('VAPID_SUBJECT') || 'mailto:admin@shrabonmotion.com';
+  const vapidSubject = getRuntimeEnvVar('VAPID_SUBJECT') || 'mailto:info@venturestravel.com';
 
   return {
     webPushConfigured: Boolean(vapidPublic && vapidPrivate && vapidSubject),
@@ -115,7 +115,7 @@ export async function dispatchAdminNotification(
 
   if (providers.webPushConfigured && webpush) {
     webpush.setVapidDetails(
-      getRuntimeEnvVar('VAPID_SUBJECT') || 'mailto:admin@shrabonmotion.com',
+      getRuntimeEnvVar('VAPID_SUBJECT') || 'mailto:info@venturestravel.com',
       getRuntimeEnvVar('NEXT_PUBLIC_VAPID_PUBLIC_KEY')!,
       getRuntimeEnvVar('VAPID_PRIVATE_KEY')!
     );
@@ -234,7 +234,7 @@ export async function dispatchAdminNotification(
                   urgency: 'high',
                 })
               : await sendWebPushEdge(device.subscription_json, payload, {
-                  subject: getRuntimeEnvVar('VAPID_SUBJECT') || 'mailto:admin@shrabonmotion.com',
+                  subject: getRuntimeEnvVar('VAPID_SUBJECT') || 'mailto:info@venturestravel.com',
                   publicKey: getRuntimeEnvVar('NEXT_PUBLIC_VAPID_PUBLIC_KEY')!,
                   privateKey: getRuntimeEnvVar('VAPID_PRIVATE_KEY')!,
                 });
@@ -344,9 +344,9 @@ export async function dispatchAdminNotification(
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            from: getRuntimeEnvVar('EMAIL_FROM') || 'Shrabon Motion <noreply@shrabonmotion.com>',
+            from: getRuntimeEnvVar('EMAIL_FROM') || 'Ventures Travel <noreply@venturestravel.com>',
             to: [staff.email],
-            subject: `[Shrabon Motion] ${input.title}`,
+            subject: `[Ventures Travel] ${input.title}`,
             text: `${input.body}\n\nOpen: ${appUrl}${input.deepLink}`,
           }),
         });

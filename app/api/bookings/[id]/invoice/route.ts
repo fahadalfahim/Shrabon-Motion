@@ -104,7 +104,7 @@ export async function GET(
 
     const pdfBytes = buildSimplePdf(
       title,
-      'Premium Car Rental Platform - Dhaka, Bangladesh',
+      'Your Journey. Your Freedom. — Lake City Concord, Khilkhet, Dhaka 1229',
       lines
     );
 
@@ -112,7 +112,7 @@ export async function GET(
       status: 200,
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `inline; filename="shrabon-motion-${row.booking_code}-${docType}.pdf"`,
+        'Content-Disposition': `inline; filename="ventures-travel-${row.booking_code}-${docType}.pdf"`,
       },
     });
   } catch (err) {

@@ -124,8 +124,8 @@ export async function submitGuestBooking(input: CreateGuestBookingInput): Promis
     content_en: { termsBody?: string };
     content_bn: { termsBody?: string };
   }>(`SELECT content_en, content_bn FROM website_content WHERE section_key = 'policies' LIMIT 1`);
-  const termsEn = policyRes.rows[0]?.content_en?.termsBody || 'Standard Shrabon Motion Rental Terms';
-  const termsBn = policyRes.rows[0]?.content_bn?.termsBody || 'শ্রাবণ মোশন স্ট্যান্ডার্ড ভাড়ার শর্তাবলি';
+  const termsEn = policyRes.rows[0]?.content_en?.termsBody || 'Standard Ventures Travel Rental Terms';
+  const termsBn = policyRes.rows[0]?.content_bn?.termsBody || 'ভেনচারস ট্রাভেল স্ট্যান্ডার্ড ভাড়ার শর্তাবলি';
 
   await dbQuery(
     `INSERT INTO rental_agreements (booking_id, agreement_number, terms_snapshot_en, terms_snapshot_bn, accepted_by_customer, accepted_at)
@@ -159,7 +159,7 @@ export async function submitGuestBooking(input: CreateGuestBookingInput): Promis
   try {
     await dispatchAdminNotification({
       eventType: 'new_booking',
-      title: 'New Rental Request — Shrabon Motion',
+      title: 'New Rental Request — Ventures Travel',
       body: `Vehicle: ${vehicleName} | Customer: ${input.customerName.trim()} | Code: ${created.booking_code} | Status: Pending`,
       deepLink: `/admin/bookings?bookingId=${created.booking_id}`,
       bookingId: created.booking_id,

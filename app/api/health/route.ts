@@ -17,7 +17,7 @@ export async function GET() {
   }
 
   return NextResponse.json({
-    service: 'Shrabon Motion',
+    service: 'Ventures Travel',
     database: {
       configured: dbConfigured,
       connected: dbConnected,

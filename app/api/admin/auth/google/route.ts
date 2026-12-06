@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
     if (!authResult) {
       return NextResponse.json(
         {
-          error: `Gmail (${verified.email}) is not authorized as an active Shrabon Motion Admin.`,
+          error: `Gmail (${verified.email}) is not authorized as an active Ventures Travel Admin.`,
         },
         { status: 403 }
       );

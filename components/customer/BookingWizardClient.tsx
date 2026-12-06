@@ -62,14 +62,14 @@ export function BookingWizardClient({
   >('pickup_hub');
   const [driveMode, setDriveMode] = useState<'with_driver' | 'self_drive'>('with_driver');
   const [pickupLocation, setPickupLocation] = useState(
-    defaultPickupLocations[0] || 'Banani Hub — Road 11, Dhaka'
+    defaultPickupLocations[0] || 'Khilkhet Hub — Lake City Concord, Dhaka 1229'
   );
   const [dropoffLocation, setDropoffLocation] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerEmail, setCustomerEmail] = useState('');
   const [drivingLicenseDetails, setDrivingLicenseDetails] = useState('');
-  const [handoverPreferenceNote, setHandoverPreferenceNote] = useState('Banani Hub Pickup');
+  const [handoverPreferenceNote, setHandoverPreferenceNote] = useState('Khilkhet Hub Pickup');
   const [couponCode, setCouponCode] = useState('');
   const [customerNotes, setCustomerNotes] = useState('');
   const [checkoutMethod, setCheckoutMethod] = useState<SelectedCheckoutMethod>('pay_later');
@@ -195,7 +195,7 @@ export function BookingWizardClient({
         )}`
       );
     } catch {
-      setSubmitError('Network error while connecting to Shrabon Motion server.');
+      setSubmitError('Network error while connecting to Ventures Travel server.');
     } finally {
       setSubmitting(false);
     }
@@ -300,7 +300,7 @@ export function BookingWizardClient({
                   type="text"
                   value={pickupLocation}
                   onChange={(e) => setPickupLocation(e.target.value)}
-                  placeholder="Type exact pickup address (e.g. Banani Road 11, Dhaka)..."
+                  placeholder="Type exact pickup address (e.g. Khilkhet Lake City Concord, Dhaka)..."
                   required
                 />
                 {defaultPickupLocations.length > 0 ? (
@@ -335,7 +335,7 @@ export function BookingWizardClient({
                   placeholder="Type drop-off address or city (or same as pickup)..."
                 />
                 <div className="flex flex-wrap gap-1.5">
-                  {['Airport Terminal', 'Banani Hub', 'Gulshan 2', 'Dhanmondi', 'Uttara'].map((preset) => (
+                  {['Airport Terminal', 'Khilkhet Hub', 'Gulshan 2', 'Dhanmondi', 'Uttara'].map((preset) => (
                     <button
                       key={preset}
                       type="button"
@@ -371,7 +371,7 @@ export function BookingWizardClient({
                   <div className="flex flex-wrap gap-1.5">
                     {(
                       [
-                        { id: 'pickup_hub', label: 'Banani Hub (৳0)', note: 'Banani Hub Pickup' },
+                        { id: 'pickup_hub', label: 'Khilkhet Hub (৳0)', note: 'Khilkhet Hub Pickup' },
                         {
                           id: 'dhaka_delivery',
                           label: `Dhaka Delivery (+৳${vehicle.delivery_charge_bdt.toLocaleString()})`,

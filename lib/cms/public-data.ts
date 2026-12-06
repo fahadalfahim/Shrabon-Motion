@@ -13,6 +13,9 @@ export interface PublicCmsBundle {
     email: string;
     address: string;
     hours: string;
+    founderName?: string;
+    founderTitle?: string;
+    socialHandle?: string;
   };
   hero: {
     eyebrow: string;
@@ -54,14 +57,17 @@ export async function loadPublicCms(locale: Locale): Promise<PublicCmsBundle> {
     return {
       configured: false,
       brand: {
-        name: 'Shrabon Motion',
-        shortName: 'Shrabon',
-        tagline: 'Car rental across Bangladesh',
-        phone: '+880 1700-000000',
-        whatsapp: '+8801700000000',
-        email: 'concierge@shrabonmotion.com',
-        address: 'Dhaka, Bangladesh',
+        name: 'Ventures Travel',
+        shortName: 'Ventures',
+        tagline: 'Your Journey. Your Freedom. Car Rental & Travel Services Across Bangladesh',
+        phone: '+880 1760-366666',
+        whatsapp: '+8801760366666',
+        email: 'info@venturestravel.com',
+        address: 'Lake City Concord Shopping Complex, Khilkhet, Dhaka 1229',
         hours: 'Daily 07:00 AM – 11:30 PM',
+        founderName: 'Syed Rasekul Islam',
+        founderTitle: 'Founder & CEO',
+        socialHandle: 'VENTURES TRAVEL',
       },
       hero: {
         eyebrow: locale === 'bn' ? 'ঢাকা, বাংলাদেশ' : 'Dhaka, Bangladesh',
@@ -72,7 +78,7 @@ export async function loadPublicCms(locale: Locale): Promise<PublicCmsBundle> {
         heroImage: '/images/hero-car.webp',
         stats: [],
       },
-      about: { title: 'Shrabon Motion', subtitle: '', story: '', pillars: [], reviews: [] },
+      about: { title: 'Ventures Travel', subtitle: '', story: '', pillars: [], reviews: [] },
       faq: { items: [] },
       policies: { termsTitle: 'Rental Terms', termsBody: '', privacyTitle: 'Privacy Policy', privacyBody: '' },
       bookingSettings: {
@@ -81,7 +87,7 @@ export async function loadPublicCms(locale: Locale): Promise<PublicCmsBundle> {
         enableCouponField: true,
         enableDeliveryChoice: true,
         enableSelfDriveOption: true,
-        defaultPickupLocations: ['Banani Hub — Dhaka'],
+        defaultPickupLocations: ['Khilkhet Hub — Lake City Concord, Dhaka 1229'],
       },
     };
   }
@@ -97,14 +103,17 @@ export async function loadPublicCms(locale: Locale): Promise<PublicCmsBundle> {
   return {
     configured: true,
     brand: pick('brand', {
-      name: 'Shrabon Motion',
-      shortName: 'Shrabon',
-      tagline: 'Crystal-Clear Mobility Across Bangladesh',
-      phone: '+880 1700-000000',
-      whatsapp: '+8801700000000',
-      email: 'concierge@shrabonmotion.com',
-      address: 'House 18, Road 11, Banani, Dhaka 1213, Bangladesh',
+      name: 'Ventures Travel',
+      shortName: 'Ventures',
+      tagline: 'Your Journey. Your Freedom. Car Rental & Travel Services Across Bangladesh',
+      phone: '+880 1760-366666',
+      whatsapp: '+8801760366666',
+      email: 'info@venturestravel.com',
+      address: 'Lake City Concord Shopping Complex, Khilkhet, Dhaka 1229',
       hours: 'Daily 07:00 AM – 11:30 PM',
+      founderName: 'Syed Rasekul Islam',
+      founderTitle: 'Founder & CEO',
+      socialHandle: 'VENTURES TRAVEL',
     }),
     hero: pick('hero', {
       eyebrow: 'DHAKA EXECUTIVE FLEET',
@@ -116,7 +125,7 @@ export async function loadPublicCms(locale: Locale): Promise<PublicCmsBundle> {
       stats: [],
     }),
     about: pick('about', {
-      title: 'Why Choose Shrabon Motion',
+      title: 'Why Choose Ventures Travel',
       subtitle: '',
       story: '',
       pillars: [],
@@ -135,7 +144,7 @@ export async function loadPublicCms(locale: Locale): Promise<PublicCmsBundle> {
       enableCouponField: true,
       enableDeliveryChoice: true,
       enableSelfDriveOption: true,
-      defaultPickupLocations: ['Banani Hub — Road 11, Dhaka'],
+      defaultPickupLocations: ['Khilkhet Hub — Lake City Concord, Dhaka 1229'],
     }),
   };
 }

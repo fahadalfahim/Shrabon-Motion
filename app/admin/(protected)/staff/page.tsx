@@ -91,7 +91,7 @@ export default function AdminStaffPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Staff &amp; RBAC Permissions</h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Manage authorized Shrabon Motion operations personnel and least-privilege roles.
+            Manage authorized Ventures Travel operations personnel and least-privilege roles.
           </p>
         </div>
         <CrystalButton variant="primary" onClick={() => setOpen(true)}>

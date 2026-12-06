@@ -69,9 +69,10 @@ export default function AdminSettingsPage() {
         enableDeliveryChoice,
         enableSelfDriveOption,
         defaultPickupLocations: [
-          'Banani Hub — Road 11, Dhaka',
+          'Khilkhet Hub — Lake City Concord, Dhaka 1229',
           'Hazrat Shahjalal International Airport (DAC)',
           'Gulshan 2 Circle Delivery',
+          'Banani Road 11 Delivery',
           'Dhanmondi 27 Delivery',
         ],
       };

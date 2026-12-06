@@ -139,7 +139,7 @@ export async function verifyGoogleOrFirebaseIdToken(
     throw new Error('Untrusted Google token issuer.');
   }
   if (isFirebaseIssuer && claims.aud !== projectId) {
-    throw new Error('Token audience does not match Shrabon Motion project.');
+    throw new Error('Token audience does not match Ventures Travel project.');
   }
   if (isGoogleOidcIssuer && claims.aud !== clientId) {
     throw new Error('Google client audience mismatch.');

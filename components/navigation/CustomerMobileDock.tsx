@@ -23,7 +23,7 @@ const IOS_DOCK_SPRING = {
   mass: 0.52,
 };
 
-export function CustomerMobileDock({ whatsappNumber = '+8801700000000' }: { whatsappNumber?: string }) {
+export function CustomerMobileDock({ whatsappNumber = '+8801760366666' }: { whatsappNumber?: string }) {
   const pathname = usePathname();
   const router = useRouter();
   const { locale, messages } = useApp();

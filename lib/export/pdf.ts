@@ -26,7 +26,7 @@ export function buildSimplePdf(title: string, subtitle: string, lines: PdfLine[]
     ops.push(`BT ${fontRef} ${size} Tf 1 0 0 1 ${x} ${y} Tm (${escapePdfText(text)}) Tj ET`);
   };
 
-  pushText('SHRABON MOTION', 20, true);
+  pushText('VENTURES TRAVEL', 20, true);
   y -= 20;
   pushText(subtitle, 10, false);
   y -= 12;
@@ -43,7 +43,7 @@ export function buildSimplePdf(title: string, subtitle: string, lines: PdfLine[]
   }
 
   y = Math.min(y, 56);
-  pushText('Issued electronically by Shrabon Motion • Dhaka, Bangladesh', 8.5, false);
+  pushText('Issued electronically by Ventures Travel • Khilkhet, Dhaka 1229, Bangladesh', 8.5, false);
 
   const stream = ops.join('\n');
   const objects = [

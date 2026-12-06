@@ -24,6 +24,8 @@ export default async function PublicLayout({
         phone={cms.brand.phone}
         email={cms.brand.email}
         address={cms.brand.address}
+        founderName={cms.brand.founderName}
+        founderTitle={cms.brand.founderTitle}
       />
       <CustomerMobileDock whatsappNumber={cms.brand.whatsapp} />
     </div>

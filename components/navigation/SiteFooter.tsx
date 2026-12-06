@@ -17,15 +17,19 @@ const IOS_SPRING = {
 };
 
 export function SiteFooter({
-  brandName = 'Shrabon Motion',
-  phone = '+880 1700-000000',
-  email = 'concierge@shrabonmotion.com',
-  address = 'House 18, Road 11, Banani, Dhaka 1213, Bangladesh',
+  brandName = 'Ventures Travel',
+  phone = '+880 1760-366666',
+  email = 'info@venturestravel.com',
+  address = 'Lake City Concord Shopping Complex, Khilkhet, Dhaka 1229',
+  founderName = 'Syed Rasekul Islam',
+  founderTitle = 'Founder & CEO',
 }: {
   brandName?: string;
   phone?: string;
   email?: string;
   address?: string;
+  founderName?: string;
+  founderTitle?: string;
 }) {
   const pathname = usePathname();
   const { locale, messages, setIosGuideOpen, canInstallAndroid, promptInstall } = useApp();
@@ -141,8 +145,11 @@ export function SiteFooter({
 
             <div className="space-y-2.5">
               <h3 className="text-xs uppercase tracking-[0.16em] text-white/50 font-semibold">
-                Concierge Desk
+                Concierge &amp; Leadership
               </h3>
+              <p className="text-xs font-semibold text-white/90">
+                {founderName} <span className="text-white/55 font-normal">({founderTitle})</span>
+              </p>
               <p className="text-sm text-white/80">{address}</p>
               <p className="text-sm font-medium text-white">{phone}</p>
               <p className="text-xs text-white/55">{email}</p>
@@ -167,7 +174,7 @@ export function SiteFooter({
                       ? messages.pwa.installAndroid
                       : locale === 'bn'
                         ? 'মোবাইল অ্যাপ ইনস্টল'
-                        : 'Install Shrabon App'}
+                        : 'Install Ventures App'}
                   </span>
                 </motion.button>
                 <motion.button

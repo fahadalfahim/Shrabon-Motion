@@ -136,7 +136,7 @@ export function AppProvider({
       setIosGuideOpen(false);
       setIsStandalone(true);
       toast({
-        title: 'Shrabon Motion Installed',
+        title: 'Ventures Travel Installed',
         description: 'Added to your Home Screen for native app launch.',
         variant: 'success',
       });

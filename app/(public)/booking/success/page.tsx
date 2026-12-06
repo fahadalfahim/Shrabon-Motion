@@ -38,7 +38,7 @@ export default async function BookingSuccessPage({
     Math.round((new Date(b.return_datetime).getTime() - new Date(b.pickup_datetime).getTime()) / 3600000)
   );
   const whatsappText = encodeURIComponent(
-    `Hello Shrabon Motion, I just submitted rental request ${b.booking_code} for ${v.name_en}.`
+    `Hello Ventures Travel, I just submitted rental request ${b.booking_code} for ${v.name_en}.`
   );
   const whatsappHref = `https://wa.me/${cms.brand.whatsapp.replace(/[^\d]/g, '')}?text=${whatsappText}`;
 

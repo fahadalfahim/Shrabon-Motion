@@ -1,12 +1,12 @@
 -- ==============================================================================
--- Shrabon Motion — Initial Production Seed (Roles, Permissions, Fleet, CMS)
+-- Ventures Travel — Initial Production Seed (Roles, Permissions, Fleet, CMS)
 -- Idempotent seed script. Does NOT create dummy customer credentials.
 -- Admin account is created separately via scripts/db-seed.ts using ADMIN_BOOTSTRAP_*
 -- ==============================================================================
 
 -- 1. Staff Roles
 INSERT INTO staff_roles (slug, name, description, is_system) VALUES
-  ('super_admin', 'Super Admin', 'Full control over Shrabon Motion platform, security, staff, and finances', true),
+  ('super_admin', 'Super Admin', 'Full control over Ventures Travel platform, security, staff, and finances', true),
   ('operations_manager', 'Operations Manager', 'Manage fleet, availability, bookings, maintenance, and customer records', true),
   ('fleet_coordinator', 'Fleet Coordinator', 'Manage vehicle readiness, availability calendar, and inspections', true),
   ('accountant', 'Accountant', 'Record payments, manage refunds, track expenses, and export financial reports', true),
@@ -257,41 +257,41 @@ INSERT INTO website_content (section_key, content_en, content_bn) VALUES
 (
   'brand',
   '{
-    "name": "Shrabon Motion",
-    "shortName": "Shrabon",
-    "tagline": "Crystal-Clear Mobility Across Bangladesh",
+    "name": "Ventures Travel",
+    "shortName": "Ventures",
+    "tagline": "Your Journey. Your Freedom. Car Rental & Travel Services Across Bangladesh",
     "defaultLocale": "en",
     "currency": "BDT",
     "currencySymbol": "৳",
-    "logoUrl": "/icons/logo-mark.svg",
+    "logoUrl": "/images/brand-logo.png",
     "faviconUrl": "/icons/icon-192.png",
-    "phone": "+880 1700-000000",
-    "whatsapp": "+8801700000000",
-    "email": "concierge@shrabonmotion.com",
-    "address": "House 18, Road 11, Banani, Dhaka 1213, Bangladesh",
+    "phone": "+880 1760-366666",
+    "whatsapp": "+8801760366666",
+    "email": "info@venturestravel.com",
+    "address": "Lake City Concord Shopping Complex, Khilkhet, Dhaka 1229",
     "hours": "Daily 07:00 AM – 11:30 PM (24/7 Confirmed Dispatch)"
   }'::jsonb,
   '{
-    "name": "Shrabon Motion",
-    "shortName": "শ্রাবণ",
-    "tagline": "বাংলাদেশজুড়ে স্বচ্ছ ও অভিজাত যাতায়াত অভিজ্ঞতা",
+    "name": "Ventures Travel",
+    "shortName": "ভেঞ্চারস",
+    "tagline": "আপনার যাত্রা, আপনার স্বাধীনতা — বাংলাদেশজুড়ে কার রেন্টাল ও ট্রাভেল সার্ভিস",
     "defaultLocale": "bn",
     "currency": "BDT",
     "currencySymbol": "৳",
-    "logoUrl": "/icons/logo-mark.svg",
+    "logoUrl": "/images/brand-logo.png",
     "faviconUrl": "/icons/icon-192.png",
-    "phone": "+৮৮০ ১৭০০-০০০০০০",
-    "whatsapp": "+8801700000000",
-    "email": "concierge@shrabonmotion.com",
-    "address": "বাড়ি ১৮, রোড ১১, বনানী, ঢাকা ১২১৩, বাংলাদেশ",
+    "phone": "+৮৮০ ১৭৬০-৩৬৬৬৬৬",
+    "whatsapp": "+8801760366666",
+    "email": "info@venturestravel.com",
+    "address": "লেক সিটি কনকর্ড শপিং কমপ্লেক্স, খিলক্ষেত, ঢাকা ১২২৯",
     "hours": "প্রতিদিন সকাল ৭:০০ – রাত ১১:৩০ (নিশ্চিত বুকিংয়ে ২৪/৭ সেবা)"
   }'::jsonb
 ),
 (
   'hero',
   '{
-    "eyebrow": "DHAKA EXECUTIVE FLEET • PURE TRANSPARENCY",
-    "title": "Precision Mobility, Curated for Bangladesh.",
+    "eyebrow": "VENTURES TRAVEL • DHAKA & ALL BANGLADESH",
+    "title": "Your Journey. Your Freedom.",
     "subtitle": "Reserve verified hybrid sedans, executive MPVs, and commanding SUVs without creating an account. Instant availability verification, transparent BDT pricing, and dedicated concierge confirmation.",
     "primaryCta": "Explore Fleet",
     "secondaryCta": "Instant Availability",
@@ -319,9 +319,9 @@ INSERT INTO website_content (section_key, content_en, content_bn) VALUES
 (
   'about',
   '{
-    "title": "Why Discerning Travelers Choose Shrabon Motion",
+    "title": "Why Discerning Travelers Choose Ventures Travel",
     "subtitle": "Built around punctuality, spotless vehicle preparation, and zero hidden surcharges.",
-    "story": "Shrabon Motion operates a tightly curated boutique fleet in Dhaka with strict mechanical checklists, sanitized interiors before every handover, and direct concierge coordination via phone and WhatsApp.",
+    "story": "Ventures Travel operates a curated executive fleet from Lake City Concord Shopping Complex, Khilkhet, Dhaka 1229 under Founder & CEO Syed Rasekul Islam with strict mechanical checklists, sanitized interiors, and direct WhatsApp dispatch.",
     "pillars": [
       { "title": "Guest-First Booking", "desc": "Reserve in under 90 seconds with zero registration friction and a private encrypted tracking link." },
       { "title": "Live Schedule Integrity", "desc": "Every confirmed booking locks the calendar at database level — never double-booked." },
@@ -335,9 +335,9 @@ INSERT INTO website_content (section_key, content_en, content_bn) VALUES
     ]
   }'::jsonb,
   '{
-    "title": "কেন বিচক্ষণ ভ্রমণকারীরা শ্রাবণ মোশন বেছে নেন",
+    "title": "কেন বিচক্ষণ ভ্রমণকারীরা ভেনচারস ট্রাভেল বেছে নেন",
     "subtitle": "সময়ানুবর্তিতা, নিখুঁত গাড়ির প্রস্তুতি এবং সম্পূর্ণ স্বচ্ছ ভাড়ার নিশ্চয়তা।",
-    "story": "শ্রাবণ মোশন ঢাকায় একটি নির্বাচিত প্রিমিয়াম ফ্লিট পরিচালনা করে—প্রতিটি যাত্রার আগে কঠোর যান্ত্রিক পরীক্ষা, পরিচ্ছন্ন কেবিন এবং সরাসরি ফোন ও হোয়াটসঅ্যাপ সমন্বয় নিশ্চিত করা হয়।",
+    "story": "ভেনচারস ট্রাভেল খিলক্ষেত লেক সিটি কনকর্ড শপিং কমপ্লেক্স থেকে পরিচালিত একটি প্রিমিয়াম কার রেন্টাল ও ট্রাভেল ফ্লিট—প্রতিটি যাত্রার আগে কঠোর যান্ত্রিক পরীক্ষা, পরিচ্ছন্ন কেবিন এবং সরাসরি ফোন ও হোয়াটসঅ্যাপ সমন্বয় নিশ্চিত করা হয়।",
     "pillars": [
       { "title": "অ্যাকাউন্টবিহীন বুকিং", "desc": "লগইন বা পাসওয়ার্ডের ঝামেলা ছাড়াই ৯০ সেকেন্ডে অনুরোধ জমা দিন ও সুরক্ষিত ট্র্যাকিং লিংক পান।" },
       { "title": "ডাটাবেস-নির্ভর সময়সূচি", "desc": "প্রতিটি নিশ্চিত বুকিং তাৎক্ষণিকভাবে ক্যালেন্ডারে লক হয়—ডাবল বুকিংয়ের কোনো সুযোগ নেই।" },
@@ -355,7 +355,7 @@ INSERT INTO website_content (section_key, content_en, content_bn) VALUES
   'faq',
   '{
     "items": [
-      { "q": "Do I need to create an account to book a vehicle?", "a": "No. Shrabon Motion is 100% guest-first. Submit your request with your name, mobile number, and pickup details, and you will receive an unguessable tracking link instantly." },
+      { "q": "Do I need to create an account to book a vehicle?", "a": "No. Ventures Travel is 100% guest-first. Submit your request with your name, mobile number, and pickup details, and you will receive an unguessable tracking link instantly." },
       { "q": "How is my booking confirmed?", "a": "Once you submit a rental request, our operations desk receives an instant notification, verifies route details, and updates your booking to Confirmed—at which point your vehicle dates are locked." },
       { "q": "Which payment methods are supported?", "a": "We accept Cash upon handover, bKash, Nagad, Rocket, Bank Transfer, and verified online card payments in BDT (৳). Security deposits are tracked separately and refunded upon clean return." },
       { "q": "Can I book a vehicle for airport pickup or outside Dhaka?", "a": "Yes. Select Hazrat Shahjalal International Airport pickup or specify your intercity destination in the booking form." }
@@ -363,7 +363,7 @@ INSERT INTO website_content (section_key, content_en, content_bn) VALUES
   }'::jsonb,
   '{
     "items": [
-      { "q": "গাড়ি বুক করতে কি অ্যাকাউন্ট খুলতে হবে?", "a": "না। শ্রাবণ মোশন সম্পূর্ণ গেস্ট-ভিত্তিক। আপনার নাম, মোবাইল নম্বর ও পিকআপ তথ্য দিয়ে অনুরোধ জমা দিলেই একটি সুরক্ষিত ট্র্যাকিং লিংক পাবেন।" },
+      { "q": "গাড়ি বুক করতে কি অ্যাকাউন্ট খুলতে হবে?", "a": "না। ভেনচারস ট্রাভেল সম্পূর্ণ গেস্ট-ভিত্তিক। আপনার নাম, মোবাইল নম্বর ও পিকআপ তথ্য দিয়ে অনুরোধ জমা দিলেই একটি সুরক্ষিত ট্র্যাকিং লিংক পাবেন।" },
       { "q": "আমার বুকিং কীভাবে নিশ্চিত হবে?", "a": "অনুরোধ জমা দেওয়ার সাথে সাথে আমাদের অপারেশনস টিম তাৎক্ষণিক পুশ নোটিফিকেশন পায়, তথ্য যাচাই করে বুকিং কনফার্ম করে এবং গাড়ির তারিখ লক করে।" },
       { "q": "কোন কোন পেমেন্ট মাধ্যম গ্রহণযোগ্য?", "a": "হস্তান্তরের সময় নগদ টাকা, বিকাশ, নগদ, রকেট, ব্যাংক ট্রান্সফার এবং ভেরিফাইড অনলাইন পেমেন্ট (BDT ৳) গ্রহণ করা হয়। সিকিউরিটি ডিপোজিট আলাদাভাবে সংরক্ষিত থাকে।" },
       { "q": "বিমানবন্দর পিকআপ বা ঢাকার বাইরে কি বুকিং নেওয়া যায়?", "a": "হ্যাঁ। বুকিং ফর্মে বিমানবন্দর পিকআপ নির্বাচন করুন অথবা আপনার গন্তব্যের বিবরণ উল্লেখ করুন।" }
@@ -376,13 +376,13 @@ INSERT INTO website_content (section_key, content_en, content_bn) VALUES
     "termsTitle": "Rental Terms & Conditions",
     "termsBody": "1. All confirmed bookings follow the [pickup, return) interval schedule with a standard turnaround inspection buffer.\n2. Security deposits are held separately from rental fees and refunded after post-return inspection.\n3. Cancellations requested at least 24 hours before pickup incur zero administrative penalty.\n4. Fuel, highway tolls, and parking fees are settled transparently per the chosen package.",
     "privacyTitle": "Guest Privacy & Data Protection",
-    "privacyBody": "Shrabon Motion collects only essential booking information (name, phone number, itinerary, and optional license/email) strictly to fulfill your rental. Guest tracking links use cryptographic unguessable tokens; no personal records are exposed via public URLs or cached offline."
+    "privacyBody": "Ventures Travel collects only essential booking information (name, phone number, itinerary, and optional license/email) strictly to fulfill your rental. Guest tracking links use cryptographic unguessable tokens; no personal records are exposed via public URLs or cached offline."
   }'::jsonb,
   '{
     "termsTitle": "ভাড়ার শর্তাবলি ও নীতিমালা",
     "termsBody": "১. সকল নিশ্চিত বুকিং [পিকআপ, রিটার্ন) সময়সীমা এবং নির্ধারিত টার্নঅ্যারাউন্ড বাফার অনুসরণ করে।\n২. সিকিউরিটি ডিপোজিট মূল ভাড়া থেকে আলাদাভাবে সংরক্ষিত হয় এবং গাড়ি যাচাই শেষে ফেরত দেওয়া হয়।\n৩. পিকআপের অন্তত ২৪ ঘণ্টা আগে বাতিল করলে কোনো অতিরিক্ত চার্জ প্রযোজ্য নয়।\n৪. প্যাকেজ অনুযায়ী জ্বালানি, টোল ও পার্কিং খরচ স্বচ্ছভাবে হিসাব করা হয়।",
     "privacyTitle": "গেস্ট গোপনীয়তা ও তথ্য সুরক্ষা",
-    "privacyBody": "শ্রাবণ মোশন কেবল আপনার ভাড়ার সেবা নিশ্চিত করতে প্রয়োজনীয় তথ্য (নাম, মোবাইল নম্বর ও যাত্রার সময়সূচি) সংগ্রহ করে। গেস্ট ট্র্যাকিং লিংক ক্রিপ্টোগ্রাফিক টোকেন দ্বারা সুরক্ষিত।"
+    "privacyBody": "ভেনচারস ট্রাভেল কেবল আপনার ভাড়ার সেবা নিশ্চিত করতে প্রয়োজনীয় তথ্য (নাম, মোবাইল নম্বর ও যাত্রার সময়সূচি) সংগ্রহ করে। গেস্ট ট্র্যাকিং লিংক ক্রিপ্টোগ্রাফিক টোকেন দ্বারা সুরক্ষিত।"
   }'::jsonb
 ),
 (
@@ -411,9 +411,10 @@ INSERT INTO website_content (section_key, content_en, content_bn) VALUES
     "enableDeliveryChoice": true,
     "enableSelfDriveOption": true,
     "defaultPickupLocations": [
-      "Banani Hub — Road 11, Dhaka",
+      "Khilkhet Hub — Lake City Concord, Dhaka 1229",
       "Hazrat Shahjalal International Airport (DAC)",
       "Gulshan 2 Circle Delivery",
+      "Banani Road 11 Delivery",
       "Dhanmondi 27 Delivery",
       "Uttara Sector 7 Delivery"
     ]
@@ -425,9 +426,10 @@ INSERT INTO website_content (section_key, content_en, content_bn) VALUES
     "enableDeliveryChoice": true,
     "enableSelfDriveOption": true,
     "defaultPickupLocations": [
-      "বনানী হাব — রোড ১১, ঢাকা",
+      "খিলক্ষেত হাব — লেক সিটি কনকর্ড, ঢাকা ১২২৯",
       "হযরত শাহজালাল আন্তর্জাতিক বিমানবন্দর (DAC)",
       "গুলশান ২ ডেলিভারি",
+      "বনানী রোড ১১ ডেলিভারি",
       "ধানমন্ডি ২৭ ডেলিভারি",
       "উত্তরা সেক্টর ৭ ডেলিভারি"
     ]
@@ -436,12 +438,12 @@ INSERT INTO website_content (section_key, content_en, content_bn) VALUES
 (
   'footer',
   '{
-    "copyright": "Shrabon Motion. All rights reserved.",
-    "legalNote": "Registered Mobility Service — Dhaka, Bangladesh."
+    "copyright": "Ventures Travel. All rights reserved.",
+    "legalNote": "Your Journey. Your Freedom. — Lake City Concord, Khilkhet, Dhaka 1229."
   }'::jsonb,
   '{
-    "copyright": "শ্রাবণ মোশন। সর্বস্বত্ব সংরক্ষিত।",
-    "legalNote": "নিবন্ধিত প্রিমিয়াম কার রেন্টাল সেবা — ঢাকা, বাংলাদেশ।"
+    "copyright": "ভেনচারস ট্রাভেল। সর্বস্বত্ব সংরক্ষিত।",
+    "legalNote": "আপনার যাত্রা, আপনার স্বাধীনতা — লেক সিটি কনকর্ড, খিলক্ষেত, ঢাকা ১২২৯।"
   }'::jsonb
 )
 ON CONFLICT (section_key) DO NOTHING;

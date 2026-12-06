@@ -20,16 +20,16 @@ const notoBengali = Noto_Sans_Bengali({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Shrabon Motion — Premium Car Rental Bangladesh',
-    template: '%s | Shrabon Motion',
+    default: 'Ventures Travel — Car Rental & Travel Services Across Bangladesh',
+    template: '%s | Ventures Travel',
   },
   description:
-    'Plan a journey across Bangladesh with Shrabon Motion. Reserve verified sedans, MPVs, and SUVs in BDT without registration.',
-  applicationName: 'Shrabon Motion',
+    'Your Journey. Your Freedom. Plan car rental and travel across Bangladesh with Ventures Travel. Reserve verified sedans, MPVs, and SUVs in BDT without registration.',
+  applicationName: 'Ventures Travel',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
-    title: 'Shrabon',
+    title: 'Ventures',
     statusBarStyle: 'black-translucent',
   },
   icons: {

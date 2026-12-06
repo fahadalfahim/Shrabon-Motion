@@ -290,7 +290,7 @@ describe('Cloudflare D1 Compatibility & Edge Exports', () => {
   });
 
   it('builds valid PDF 1.4 and XLSX buffers cleanly without native Node dependencies', () => {
-    const pdfBytes = buildSimplePdf('TEST INVOICE', 'Shrabon Motion', [
+    const pdfBytes = buildSimplePdf('TEST INVOICE', 'Ventures Travel', [
       { text: 'Total: ৳4,500', bold: true },
       { text: 'Status: PENDING' },
     ]);

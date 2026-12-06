@@ -18,8 +18,8 @@ import { useApp } from '@/components/providers/AppProvider';
 import { ShrabonLogo } from '@/components/navigation/ShrabonLogo';
 
 export function SiteHeader({
-  brandName = 'Shrabon Motion',
-  whatsappNumber = '+8801700000000',
+  brandName = 'Ventures Travel',
+  whatsappNumber = '+8801760366666',
 }: {
   brandName?: string;
   whatsappNumber?: string;

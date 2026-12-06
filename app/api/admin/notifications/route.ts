@@ -75,7 +75,7 @@ export async function POST() {
     await requireAdminSession('notifications.manage');
     const result = await dispatchAdminNotification({
       eventType: 'new_booking',
-      title: 'Test Alert — Shrabon Motion Push Verification',
+      title: 'Test Alert — Ventures Travel Push Verification',
       body: 'Real server-side push verification triggered from Admin Notifications Center.',
       deepLink: '/admin/notifications',
     });

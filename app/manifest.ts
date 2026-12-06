@@ -2,15 +2,15 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Shrabon Motion',
-    short_name: 'Shrabon',
-    description: 'Premium car rental across Bangladesh',
+    name: 'Ventures Travel',
+    short_name: 'Ventures',
+    description: 'Your Journey. Your Freedom. Car Rental & Travel Services Across Bangladesh',
     start_url: '/',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait-primary',
-    background_color: '#0c1424',
-    theme_color: '#0c1424',
+    background_color: '#0b101b',
+    theme_color: '#0b101b',
     categories: ['travel', 'business', 'lifestyle'],
     icons: [
       {

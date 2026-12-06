@@ -21,10 +21,25 @@ export default async function ContactPage() {
           </h1>
           <p className="text-sm text-[var(--text-secondary)]">
             {locale === 'bn'
-              ? 'সরাসরি কল, হোয়াটসঅ্যাপ কিংবা বনানী অফিসে যোগাযোগ করুন।'
-              : 'Reach our Banani operations hub directly by phone, email, or WhatsApp.'}
+              ? 'সরাসরি কল, হোয়াটসঅ্যাপ কিংবা খিলক্ষেত অফিসে যোগাযোগ করুন।'
+              : 'Reach Founder & CEO Syed Rasekul Islam and our Khilkhet operations desk by phone, email, or WhatsApp.'}
           </p>
         </div>
+
+        <CrystalCard elevated className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
+              {cms.brand.founderTitle || 'Founder & CEO'}
+            </div>
+            <div className="text-lg sm:text-xl font-bold tracking-tight mt-0.5">
+              {cms.brand.founderName || 'Syed Rasekul Islam'}
+            </div>
+          </div>
+          <div className="text-xs sm:text-sm text-[var(--text-secondary)]">
+            <span className="font-semibold">Facebook / Instagram:</span>{' '}
+            {cms.brand.socialHandle || 'VENTURES TRAVEL'}
+          </div>
+        </CrystalCard>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <CrystalCard elevated className="p-5 sm:p-6 space-y-2">

@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
       ];
 
       const pdfBytes = buildSimplePdf(
-        'SHRABON MOTION - FINANCIAL & FLEET REPORT',
+        'VENTURES TRAVEL - FINANCIAL & FLEET REPORT',
         `Generated: ${new Date().toUTCString()}`,
         lines
       );
@@ -40,7 +40,7 @@ export async function GET(req: NextRequest) {
         status: 200,
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': 'attachment; filename="shrabon-motion-financial-report.pdf"',
+          'Content-Disposition': 'attachment; filename="ventures-travel-financial-report.pdf"',
         },
       });
     }
@@ -50,7 +50,7 @@ export async function GET(req: NextRequest) {
         name: 'Executive KPIs',
         rows: [
           ['Metric', 'Value'],
-          ['Business Name', 'Shrabon Motion'],
+          ['Business Name', 'Ventures Travel'],
           ['Total Vehicles', data.fleetCounts.total],
           ['Available Now', data.fleetCounts.availableNow],
           ['Confirmed Bookings', data.kpis.confirmedBookings],
@@ -81,7 +81,7 @@ export async function GET(req: NextRequest) {
       status: 200,
       headers: {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'Content-Disposition': 'attachment; filename="shrabon-motion-report.xlsx"',
+        'Content-Disposition': 'attachment; filename="ventures-travel-report.xlsx"',
       },
     });
   } catch (err) {

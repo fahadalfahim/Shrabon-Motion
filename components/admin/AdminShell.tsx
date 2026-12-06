@@ -149,7 +149,7 @@ export function AdminShell({
   return (
     <div className={styles.workspace} data-compact={compact}>
       <aside className={styles.rail}>
-        <Link href="/admin" aria-label="Shrabon Motion workspace">
+        <Link href="/admin" aria-label="Ventures Travel workspace">
           <ShrabonLogo compact={compact} />
         </Link>
         <nav aria-label="Workspace sections">{links(nav, compact)}</nav>

@@ -20,7 +20,7 @@ export default function AdminContentCmsPage() {
   const [activeKey, setActiveKey] = useState('brand');
   const [enJson, setEnJson] = useState('');
   const [bnJson, setBnJson] = useState('');
-  const [brandName, setBrandName] = useState('Shrabon Motion');
+  const [brandName, setBrandName] = useState('Ventures Travel');
   const [brandPhone, setBrandPhone] = useState('');
   const [brandWhatsapp, setBrandWhatsapp] = useState('');
   const [brandAddress, setBrandAddress] = useState('');
@@ -38,7 +38,7 @@ export default function AdminContentCmsPage() {
       }
       if (json.content.brand) {
         const b = json.content.brand.content_en;
-        setBrandName(String(b.name || 'Shrabon Motion'));
+        setBrandName(String(b.name || 'Ventures Travel'));
         setBrandPhone(String(b.phone || ''));
         setBrandWhatsapp(String(b.whatsapp || ''));
         setBrandAddress(String(b.address || ''));
@@ -108,7 +108,7 @@ export default function AdminContentCmsPage() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Bilingual Website CMS (English &amp; বাংলা)</h1>
         <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-          Control Shrabon Motion brand settings, hero messaging, FAQs, policies, and contact info live.
+          Control Ventures Travel brand settings, hero messaging, FAQs, policies, and contact info live.
         </p>
       </div>
 
@@ -125,7 +125,7 @@ export default function AdminContentCmsPage() {
           <CrystalField label="WhatsApp Number">
             <CrystalInput value={brandWhatsapp} onChange={(e) => setBrandWhatsapp(e.target.value)} required />
           </CrystalField>
-          <CrystalField label="Banani Hub Address">
+          <CrystalField label="Hub / Office Address">
             <CrystalInput value={brandAddress} onChange={(e) => setBrandAddress(e.target.value)} required />
           </CrystalField>
           <div className="sm:col-span-2 lg:col-span-4 flex justify-end">
