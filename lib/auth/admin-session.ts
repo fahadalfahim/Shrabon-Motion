@@ -1,3 +1,4 @@
+import { hasPermission } from '@/lib/security/permissions';
 import { cookies } from 'next/headers';
 import { dbQuery } from '@/lib/db/postgres';
 import { createSupabaseServerClient, isSupabaseConfigured } from '@/lib/supabase/server';
@@ -81,11 +82,7 @@ export async function requireAdminSession(requiredPermission?: string): Promise<
   if (!session) {
     throw new Error('UNAUTHORIZED');
   }
-  if (
-    requiredPermission &&
-    session.role_slug !== 'super_admin' &&
-    !session.permissions.includes(requiredPermission)
-  ) {
+  if (requiredPermission && !hasPermission(session, requiredPermission)) {
     throw new Error('FORBIDDEN');
   }
   return session;
@@ -134,6 +131,41 @@ export async function authenticateStaffCredentials(
   const row = res.rows[0];
   if (!row || !row.password_hash) return null;
   if (!verifyPassword(password, row.password_hash)) return null;
+
+  await dbQuery('UPDATE profiles SET last_login_at = now() WHERE id = $1', [row.id]);
+  const session = await fetchProfileWithPermissionsById(row.id);
+  if (!session) return null;
+
+  const cookieToken = signSessionToken({
+    sub: session.id,
+    email: session.email,
+    role: session.role_slug,
+  });
+
+  return { session, cookieToken };
+}
+
+/**
+ * Authenticates an admin session by verified email ONLY after cryptographic
+ * verification (e.g., Google / Firebase RS256 ID token proof).
+ */
+export async function authenticateVerifiedAdminEmail(
+  verifiedEmail: string
+): Promise<{ session: AdminUserSession; cookieToken: string } | null> {
+  const normalizedEmail = verifiedEmail.trim().toLowerCase();
+  if (!normalizedEmail) return null;
+
+  const res = await dbQuery<ProfileRow>(
+    `SELECT p.id, p.email, p.full_name, p.is_active, sr.slug AS role_slug, sr.name AS role_name
+     FROM profiles p
+     JOIN staff_roles sr ON sr.id = p.role_id
+     WHERE lower(p.email) = $1 AND p.is_active = true
+     LIMIT 1`,
+    [normalizedEmail]
+  );
+
+  const row = res.rows[0];
+  if (!row) return null;
 
   await dbQuery('UPDATE profiles SET last_login_at = now() WHERE id = $1', [row.id]);
   const session = await fetchProfileWithPermissionsById(row.id);

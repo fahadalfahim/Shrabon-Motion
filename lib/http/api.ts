@@ -1,10 +1,17 @@
+import { RequestTooLarge } from './body';
 import { NextResponse } from 'next/server';
 import { DatabaseConfigurationError } from '@/lib/db/postgres';
 
 export function apiError(err: unknown, fallbackStatus = 400) {
+  if (err instanceof RequestTooLarge) {
+    return NextResponse.json({ error: 'Request exceeds the size limit.' }, { status: 413 });
+  }
+  if (err instanceof SyntaxError) {
+    return NextResponse.json({ error: 'Invalid request format.' }, { status: 400 });
+  }
   if (err instanceof DatabaseConfigurationError) {
     return NextResponse.json(
-      { error: err.message, code: 'DATABASE_UNCONFIGURED' },
+      { error: 'Service temporarily unavailable.', code: 'DATABASE_UNCONFIGURED' },
       { status: 503 }
     );
   }
@@ -18,22 +25,22 @@ export function apiError(err: unknown, fallbackStatus = 400) {
   }
   if (msg.includes('SHRABON_UNAVAILABLE:')) {
     return NextResponse.json(
-      { error: msg.split('SHRABON_UNAVAILABLE:')[1].trim(), code: 'UNAVAILABLE' },
+      { error: 'Vehicle unavailable for the selected dates.', code: 'UNAVAILABLE' },
       { status: 409 }
     );
   }
   if (msg.includes('SHRABON_BOOKING_CONFLICT:')) {
     return NextResponse.json(
-      { error: msg.split('SHRABON_BOOKING_CONFLICT:')[1].trim(), code: 'BOOKING_CONFLICT' },
+      { error: 'Booking conflicts with the current schedule.', code: 'BOOKING_CONFLICT' },
       { status: 409 }
     );
   }
   if (msg.includes('SHRABON_NOT_FOUND:')) {
     return NextResponse.json(
-      { error: msg.split('SHRABON_NOT_FOUND:')[1].trim(), code: 'NOT_FOUND' },
+      { error: 'The requested record could not be found.', code: 'NOT_FOUND' },
       { status: 404 }
     );
   }
 
-  return NextResponse.json({ error: msg }, { status: fallbackStatus });
+  return NextResponse.json({ error: fallbackStatus >= 500 ? 'Service temporarily unavailable.' : 'Unable to complete this request. Check your details and try again.' }, { status: fallbackStatus });
 }

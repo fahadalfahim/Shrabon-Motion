@@ -56,7 +56,7 @@ export async function loadPublicCms(locale: Locale): Promise<PublicCmsBundle> {
       brand: {
         name: 'Shrabon Motion',
         shortName: 'Shrabon',
-        tagline: 'Premium Car Rental Platform — Database Setup Required',
+        tagline: 'Car rental across Bangladesh',
         phone: '+880 1700-000000',
         whatsapp: '+8801700000000',
         email: 'concierge@shrabonmotion.com',
@@ -64,10 +64,10 @@ export async function loadPublicCms(locale: Locale): Promise<PublicCmsBundle> {
         hours: 'Daily 07:00 AM – 11:30 PM',
       },
       hero: {
-        eyebrow: 'SHRABON MOTION',
-        title: 'Database Configuration Required',
-        subtitle: 'Configure DATABASE_URL or Supabase credentials in environment settings and run migrations.',
-        primaryCta: 'Explore Fleet',
+        eyebrow: locale === 'bn' ? 'ঢাকা, বাংলাদেশ' : 'Dhaka, Bangladesh',
+        title: locale === 'bn' ? 'আপনার যাত্রা শুরু হোক এখানেই।' : 'Your journey starts here.',
+        subtitle: locale === 'bn' ? 'সেডান, এসইউভি বা এমপিভি দিয়ে আপনার পরবর্তী ভ্রমণ পরিকল্পনা করুন।' : 'Plan your next trip across Bangladesh by sedan, SUV or MPV.',
+        primaryCta: locale === 'bn' ? 'গাড়ি দেখুন' : 'Explore Fleet',
         secondaryCta: 'Contact',
         heroImage: '/images/hero-car.webp',
         stats: [],

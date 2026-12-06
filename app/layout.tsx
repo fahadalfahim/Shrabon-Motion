@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Noto_Sans_Bengali } from 'next/font/google';
 import './globals.css';
 import { AppProvider } from '@/components/providers/AppProvider';
-import { AmbientCarStage } from '@/components/motion/AmbientCarStage';
 import { InstallPromptSheet } from '@/components/pwa/InstallPromptSheet';
 import { getRequestLocale } from '@/lib/i18n/server';
 
@@ -21,11 +20,11 @@ const notoBengali = Noto_Sans_Bengali({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Shrabon Motion — Premium Crystal Car Rental Bangladesh',
+    default: 'Shrabon Motion — Premium Car Rental Bangladesh',
     template: '%s | Shrabon Motion',
   },
   description:
-    'Shrabon Motion is Bangladesh’s premium pure crystal glassmorphism car rental platform. Reserve verified sedans, MPVs, and SUVs in BDT without registration.',
+    'Plan a journey across Bangladesh with Shrabon Motion. Reserve verified sedans, MPVs, and SUVs in BDT without registration.',
   applicationName: 'Shrabon Motion',
   manifest: '/manifest.webmanifest',
   appleWebApp: {
@@ -45,11 +44,10 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: '#050506' },
-    { media: '(prefers-color-scheme: light)', color: '#f4f5f7' },
-  ],
+  themeColor: '#0b101b',
 };
 
 const THEME_INIT_SCRIPT = `
@@ -84,7 +82,6 @@ export default async function RootLayout({
       </head>
       <body className="crystal-canvas min-h-dvh antialiased selection:bg-white/25 relative">
         <AppProvider initialLocale={locale}>
-          <AmbientCarStage />
           <div className="relative z-10 min-h-dvh">
             {children}
           </div>

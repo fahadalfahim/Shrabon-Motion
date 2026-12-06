@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shrabon-motion-shell-v1';
+const CACHE_NAME = 'shrabon-motion-shell-v3';
 const SAFE_STATIC_ASSETS = [
   '/offline.html',
   '/icons/icon-192.png',
@@ -17,7 +17,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('shrabon-motion-shell-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -101,12 +101,20 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = event.notification.data?.url || '/admin/bookings';
+  let targetUrl = new URL('/admin/bookings', self.location.origin);
+  try {
+    const url = new URL(event.notification.data?.url || targetUrl.href, self.location.origin);
+    if (url.origin === self.location.origin && (url.pathname === '/admin' || url.pathname.startsWith('/admin/'))) {
+      targetUrl = url;
+    }
+  } catch {
+    // A stale notification still opens the bookings list.
+  }
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
-        if ('focus' in client && client.url.includes(self.location.origin)) {
+        if ('focus' in client && new URL(client.url).origin === self.location.origin) {
           client.navigate(targetUrl);
           return client.focus();
         }

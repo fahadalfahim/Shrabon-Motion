@@ -62,16 +62,24 @@ export async function isDatabaseReady(): Promise<boolean> {
   return Boolean(d1);
 }
 
+export function postgresConnectionString(value: string): string {
+  const url = new URL(value);
+  const hosts = url.searchParams.getAll('host').filter(Boolean);
+  const host = (hosts.at(-1) || url.hostname).toLowerCase();
+  if (['localhost', '127.0.0.1', '[::1]', '::1'].includes(host)) return value;
+  url.searchParams.set('sslmode', 'verify-full');
+  return url.toString();
+}
+
 async function getPgPool(): Promise<Pool> {
   const url = getDatabaseUrl();
   if (!globalForDb.__shrabonPgPool) {
     const pgModName = 'pg';
     const pgMod = (await import(/* @vite-ignore */ pgModName)) as { Pool: typeof Pool };
     globalForDb.__shrabonPgPool = new pgMod.Pool({
-      connectionString: url,
+      connectionString: postgresConnectionString(url),
       max: 12,
       idleTimeoutMillis: 30000,
-      ssl: url.includes('localhost') || url.includes('127.0.0.1') ? undefined : { rejectUnauthorized: false },
     });
   }
   return globalForDb.__shrabonPgPool;
@@ -116,6 +124,13 @@ async function initPglite(): Promise<PGliteLike> {
         });
       }
 
+      // Older local databases already have vehicles and skip the initial migration pass.
+      if (check.rows[0]?.exists) {
+        for (const file of ['006_staff_login_limits.sql', '007_server_only_operations.sql']) {
+          const migration = path.join(process.cwd(), 'supabase/migrations', file);
+          await instance.exec(fs.readFileSync(migration, 'utf8'));
+        }
+      }
       return instance;
     })();
   }

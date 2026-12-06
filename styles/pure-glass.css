@@ -1,66 +1,27 @@
-/* ============================================================================
-   SHRABON MOTION — PURE CRYSTAL GLASSMORPHISM DESIGN SYSTEM
-   STRICT RULE: ZERO BLUR GLASS.
-   backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
-   Transparency + specular edge reflections + crisp inset highlights + depth.
-   ============================================================================ */
-
-:root,
-[data-theme="dark"] {
-  --bg-canvas: transparent;
-  --bg-radial-1: rgba(255, 255, 255, 0.08);
-  --bg-radial-2: rgba(255, 255, 255, 0.035);
-  --bg-grid-line: rgba(255, 255, 255, 0.055);
-
-  --text-primary: #f7f7f8;
-  --text-secondary: rgba(247, 247, 248, 0.78);
-  --text-muted: rgba(247, 247, 248, 0.56);
-
-  /* Pure Agentic Liquid Glass Surfaces (Zero backdrop-filter blur — "Ekdom Puro Glass") */
-  --glass-bg: rgba(255, 255, 255, 0.032);
-  --glass-bg-elevated: rgba(255, 255, 255, 0.056);
-  --glass-bg-interactive: rgba(255, 255, 255, 0.095);
-  --glass-bg-strong: rgba(10, 12, 16, 0.44);
-  --glass-bg-modal: rgba(8, 10, 14, 0.78);
-
-  --glass-border: rgba(255, 255, 255, 0.24);
-  --glass-border-strong: rgba(255, 255, 255, 0.44);
-  --glass-border-subtle: rgba(255, 255, 255, 0.14);
-
-  --glass-highlight-top: rgba(255, 255, 255, 0.42);
-  --glass-highlight-bottom: rgba(255, 255, 255, 0.08);
-  --glass-specular: linear-gradient(
-    132deg,
-    rgba(255, 255, 255, 0.20) 0%,
-    rgba(255, 255, 255, 0.045) 26%,
-    rgba(255, 255, 255, 0) 56%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-  --glass-streak: linear-gradient(
-    108deg,
-    transparent 28%,
-    rgba(255, 255, 255, 0.16) 44%,
-    rgba(255, 255, 255, 0.03) 56%,
-    transparent 70%
-  );
-  --glass-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-    inset 1px 0 0 rgba(255, 255, 255, 0.14),
-    inset -1px 0 0 rgba(255, 255, 255, 0.06),
-    0 18px 42px rgba(0, 0, 0, 0.42);
-  --glass-shadow-sm:
-    inset 0 1px 0 rgba(255, 255, 255, 0.30),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    0 8px 22px rgba(0, 0, 0, 0.30);
-
-  --cta-primary-bg: rgba(255, 255, 255, 0.94);
-  --cta-primary-text: #060608;
-  --cta-primary-border: #ffffff;
-
-  --focus-ring: rgba(255, 255, 255, 0.65);
-
-  /* Semantic Status Tokens */
+/* Shared surfaces for the midnight and copper palette. */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0c1424;
+  --canvas-glow: #263750;
+  --contour: rgb(195 173 123 / 11%);
+  --text-primary: #f8f4ed;
+  --text-secondary: #cbd4e3;
+  --text-muted: #aebad0;
+  --glass-bg: #152135;
+  --glass-bg-elevated: #1c2a40;
+  --glass-bg-interactive: #293a52;
+  --glass-bg-strong: #101b2c;
+  --glass-bg-modal: #19263b;
+  --glass-border: #40516b;
+  --glass-border-strong: #687995;
+  --glass-border-subtle: #334157;
+  --cta-primary-bg: #f4bd90;
+  --cta-primary-text: #251b1b;
+  --cta-primary-border: #d7a178;
+  --focus-ring: #ffd0aa;
+  --glass-highlight-top: rgb(255 255 255 / 5%);
+  --glass-highlight-bottom: transparent;
+  --shadow-color: rgb(0 12 14 / 22%);
   --status-success-text: #a7f3d0;
   --status-success-border: rgba(110, 231, 183, 0.42);
   --status-success-bg: rgba(16, 185, 129, 0.10);
@@ -73,84 +34,31 @@
   --status-danger-border: rgba(248, 113, 113, 0.45);
   --status-danger-bg: rgba(239, 68, 68, 0.12);
 
-  --status-info-text: #e2e8f0;
-  --status-info-border: rgba(255, 255, 255, 0.34);
-  --status-info-bg: rgba(255, 255, 255, 0.07);
-
-  /* Tactile Liquid Glass Skeuomorphic Hardware Tokens (Dark — Smoked Crystal Quartz) */
-  --skeuo-bezel-bg: linear-gradient(180deg, rgba(36, 39, 48, 0.68) 0%, rgba(12, 14, 18, 0.78) 100%);
-  --skeuo-bezel-text: #f7f7f8;
-  --skeuo-bezel-muted: rgba(247, 247, 248, 0.66);
-  --skeuo-bezel-border: rgba(255, 255, 255, 0.26);
-  --skeuo-bezel-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.62),
-    0 16px 38px rgba(0, 0, 0, 0.52);
-  --skeuo-recessed-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.024) 0%, rgba(0, 0, 0, 0.22) 100%);
-  --skeuo-recessed-shadow:
-    inset 0 3px 10px rgba(0, 0, 0, 0.62),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
-    0 18px 46px rgba(0, 0, 0, 0.44);
-  --skeuo-knob-bg: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.98) 0%, rgba(214, 218, 228, 0.94) 55%, rgba(145, 150, 165, 0.94) 100%);
-  --skeuo-knob-text: #0a0a0d;
-  --skeuo-knob-shadow:
-    inset 0 2px 3px rgba(255, 255, 255, 0.95),
-    inset 0 -3px 5px rgba(0, 0, 0, 0.34),
-    0 6px 16px rgba(0, 0, 0, 0.52);
 }
 
 [data-theme="light"] {
-  --bg-canvas: transparent;
-  --bg-radial-1: rgba(15, 23, 42, 0.045);
-  --bg-radial-2: rgba(15, 23, 42, 0.02);
-  --bg-grid-line: rgba(15, 23, 42, 0.055);
-
-  --text-primary: #090a0d;
-  --text-secondary: rgba(9, 10, 13, 0.78);
-  --text-muted: rgba(9, 10, 13, 0.56);
-
-  --glass-bg: rgba(255, 255, 255, 0.32);
-  --glass-bg-elevated: rgba(255, 255, 255, 0.48);
-  --glass-bg-interactive: rgba(255, 255, 255, 0.66);
-  --glass-bg-strong: rgba(255, 255, 255, 0.64);
-  --glass-bg-modal: rgba(250, 251, 255, 0.86);
-
-  --glass-border: rgba(15, 23, 42, 0.16);
-  --glass-border-strong: rgba(15, 23, 42, 0.32);
-  --glass-border-subtle: rgba(15, 23, 42, 0.10);
-
-  --glass-highlight-top: rgba(255, 255, 255, 0.98);
-  --glass-highlight-bottom: rgba(15, 23, 42, 0.06);
-  --glass-specular: linear-gradient(
-    132deg,
-    rgba(255, 255, 255, 0.85) 0%,
-    rgba(255, 255, 255, 0.28) 32%,
-    rgba(255, 255, 255, 0) 60%,
-    rgba(255, 255, 255, 0.20) 100%
-  );
-  --glass-streak: linear-gradient(
-    108deg,
-    transparent 28%,
-    rgba(255, 255, 255, 0.82) 46%,
-    rgba(255, 255, 255, 0.30) 56%,
-    transparent 70%
-  );
-  --glass-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-    inset 0 -1px 0 rgba(15, 23, 42, 0.06),
-    inset 1px 0 0 rgba(255, 255, 255, 0.72),
-    0 14px 36px rgba(15, 23, 42, 0.09);
-  --glass-shadow-sm:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -1px 0 rgba(15, 23, 42, 0.05),
-    0 6px 18px rgba(15, 23, 42, 0.06);
-
-  --cta-primary-bg: #0b0b0e;
-  --cta-primary-text: #ffffff;
-  --cta-primary-border: #0b0b0e;
-
-  --focus-ring: rgba(10, 10, 12, 0.55);
-
+  color-scheme: light;
+  --bg-canvas: #f6f2ec;
+  --canvas-glow: #e5d6c9;
+  --contour: rgb(113 89 45 / 10%);
+  --text-primary: #182537;
+  --text-secondary: #38475d;
+  --text-muted: #526077;
+  --glass-bg: #fbf9f6;
+  --glass-bg-elevated: #fffdf9;
+  --glass-bg-interactive: #f1ebdd;
+  --glass-bg-strong: #f7f4eb;
+  --glass-bg-modal: #fffdf7;
+  --glass-border: #c1c5b7;
+  --glass-border-strong: #a7b3a9;
+  --glass-border-subtle: #d6d9ce;
+  --cta-primary-bg: #783c23;
+  --cta-primary-text: #fff9e8;
+  --cta-primary-border: #783c23;
+  --focus-ring: #77521d;
+  --glass-highlight-top: rgb(255 255 255 / 80%);
+  --glass-highlight-bottom: transparent;
+  --shadow-color: rgb(48 53 39 / 9%);
   --status-success-text: #065f46;
   --status-success-border: rgba(5, 150, 105, 0.42);
   --status-success-bg: rgba(16, 185, 129, 0.12);
@@ -163,36 +71,51 @@
   --status-danger-border: rgba(220, 38, 38, 0.42);
   --status-danger-bg: rgba(239, 68, 68, 0.11);
 
-  --status-info-text: #111827;
-  --status-info-border: rgba(17, 24, 39, 0.25);
-  --status-info-bg: rgba(17, 24, 39, 0.06);
-
-  /* Tactile Liquid Glass Skeuomorphic Hardware Tokens (Light — Smoked Quartz Bars on Clear Crystal Gallery) */
-  --skeuo-bezel-bg: linear-gradient(180deg, rgba(34, 38, 48, 0.74) 0%, rgba(18, 20, 26, 0.82) 100%);
-  --skeuo-bezel-text: #faf9f6;
-  --skeuo-bezel-muted: rgba(250, 249, 246, 0.68);
-  --skeuo-bezel-border: rgba(255, 255, 255, 0.26);
-  --skeuo-bezel-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.30),
-    inset 0 -2px 5px rgba(0, 0, 0, 0.45),
-    0 16px 36px rgba(15, 18, 28, 0.22);
-  --skeuo-recessed-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.48) 100%);
-  --skeuo-recessed-shadow:
-    inset 0 3px 10px rgba(15, 18, 28, 0.10),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.95),
-    0 18px 42px rgba(15, 18, 28, 0.08);
-  --skeuo-knob-bg: radial-gradient(circle at 32% 28%, #ffffff 0%, #e7e9f0 56%, #c6cbd6 100%);
-  --skeuo-knob-text: #111114;
-  --skeuo-knob-shadow:
-    inset 0 2px 3px #ffffff,
-    inset 0 -2px 5px rgba(0, 0, 0, 0.22),
-    0 6px 14px rgba(0, 0, 0, 0.28);
 }
 
-/* ============================================================================
-   Core Pure Crystal Glass Classes — EXPLICIT ZERO BACKDROP BLUR
-   Wrapped in @layer components so Tailwind @layer utilities win cleanly.
-   ============================================================================ */
+:root, [data-theme] {
+  --glass-specular: none;
+  --glass-streak: none;
+  --glass-shadow: 0 12px 30px -16px var(--shadow-color);
+  --glass-shadow-sm: 0 4px 12px -6px var(--shadow-color);
+  --status-info-text: var(--text-secondary);
+  --status-info-bg: var(--glass-bg);
+  --status-info-border: var(--glass-border);
+  --skeuo-bezel-bg: linear-gradient(110deg, #1e2d44, #101a2c);
+  --skeuo-bezel-text: #faf3e5;
+  --skeuo-bezel-muted: #bfcec8;
+  --skeuo-bezel-border: #435169;
+  --skeuo-bezel-shadow: var(--glass-shadow-sm);
+  --skeuo-recessed-bg: linear-gradient(var(--glass-bg-strong), var(--glass-bg));
+  --skeuo-recessed-shadow: var(--glass-shadow);
+  --skeuo-knob-bg: linear-gradient(135deg, #ffe0c0, #d9a276);
+  --skeuo-knob-text: #2c211c;
+  --skeuo-knob-shadow: 0 2px 5px rgb(0 0 0 / 12%);
+}
+
+.crystal-canvas::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 95% 4%, var(--canvas-glow), transparent 62%),
+    var(--bg-canvas);
+}
+
+.crystal-canvas::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-radial-gradient(ellipse at 120% 120%, transparent 0 42px, var(--contour) 43px, transparent 44px 64px);
+  mask-image: linear-gradient(115deg, transparent 35%, black);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
 @layer components {
 .glass-surface {
   position: relative;
@@ -292,9 +215,9 @@
     0 0 0 2px var(--focus-ring);
 }
 
-/* Transparent Optical Canvas Wrapper (Lets AmbientCarStage shine through every layer) */
+/* The fixed canvas spans every public and admin route. */
 .crystal-canvas {
-  background-color: transparent;
+  background-color: var(--bg-canvas);
   color: var(--text-primary);
 }
 
@@ -372,22 +295,50 @@
   transform: skewX(-24deg) translateX(360%);
 }
 
-@keyframes fabHaloPulse {
-  0%, 100% {
-    box-shadow:
-      0 0 0 0 rgba(255, 255, 255, 0.36),
-      var(--skeuo-knob-shadow);
-  }
-  50% {
-    box-shadow:
-      0 0 0 7px rgba(255, 255, 255, 0.04),
-      var(--skeuo-knob-shadow);
-  }
+/* Dark iOS-Inspired Floating Dock & Footer Aesthetic (Zero Backdrop Blur) */
+.ios-floating-dock {
+  position: relative;
+  background-image: linear-gradient(
+    180deg,
+    rgba(24, 27, 36, 0.94) 0%,
+    rgba(10, 12, 18, 0.97) 58%,
+    rgba(6, 7, 11, 0.99) 100%
+  );
+  color: #f8f9fc;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 24px 54px -12px rgba(0, 0, 0, 0.68);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
-.fab-halo {
-  animation: fabHaloPulse 2.8s ease-in-out infinite;
+.ios-dock-pill {
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 4px 12px rgba(0, 0, 0, 0.35);
 }
+
+.ios-orb-fab {
+  background-image: radial-gradient(
+    circle at 32% 24%,
+    #ffffff 0%,
+    #e5e9f2 52%,
+    #bdc5d6 100%
+  );
+  color: #0b0e14;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    inset 0 2px 3px #ffffff,
+    inset 0 -3px 6px rgba(0, 0, 0, 0.25),
+    0 12px 28px rgba(0, 0, 0, 0.58);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 }
 
 button,

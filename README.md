@@ -71,3 +71,17 @@ npm test             # Run Vitest PostgreSQL concurrency & pricing integration s
 npm run build        # Production build
 npm start            # Start production server
 ```
+
+### Deploying the staff security update
+
+Set a dedicated random `AUTH_SESSION_SECRET` of at least 32 bytes in the server secret store.
+Changing this key expires existing signed staff sessions. Remote PostgreSQL connections require
+a trusted TLS certificate. For a private CA, configure the Node trust store before starting the server.
+
+Apply `supabase/migrations/006_staff_login_limits.sql` and
+`supabase/migrations/007_server_only_operations.sql` using the migration owner before deploying
+the new PostgreSQL backend. The application connects as the trusted backend database role. If a
+separate least-privilege backend role is used, grant it the required operational function execution
+and table permissions explicitly. Browser roles must use the staff API for privileged operations.
+For Cloudflare D1 apply `d1/migrations/002_staff_login_limits.sql` through the D1 migration workflow.
+On a database initialized with SQL imports, apply that incremental SQL file directly.

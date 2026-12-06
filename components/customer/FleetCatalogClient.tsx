@@ -31,38 +31,38 @@ export function FleetCatalogClient({
   const [onlyAvailable, setOnlyAvailable] = useState(initialOnlyAvailable);
   const [loading, setLoading] = useState(false);
 
-  const fetchFiltered = async (opts?: { reset?: boolean }) => {
-    setLoading(true);
-    try {
-      const qs = new URLSearchParams();
-      if (!opts?.reset) {
-        if (search.trim()) qs.set('search', search.trim());
-        if (category !== 'all') qs.set('category', category);
-        if (maxPrice) qs.set('maxPrice', maxPrice);
-        const pIso = toSafeIso(pickup);
-        const rIso = toSafeIso(ret);
-        if (pIso && rIso) {
-          qs.set('pickup', pIso);
-          qs.set('return', rIso);
-        }
-        if (onlyAvailable) qs.set('onlyAvailable', 'true');
-      }
-      const res = await fetch(`/api/cars?${qs.toString()}`);
-      if (res.ok) {
-        const data = (await res.json()) as { vehicles: Vehicle[] };
-        setVehicles(data.vehicles);
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
+  const [filterError, setFilterError] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => {
-      fetchFiltered();
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      setFilterError(false);
+      const qs = new URLSearchParams();
+      if (search.trim()) qs.set('search', search.trim());
+      if (category !== 'all') qs.set('category', category);
+      if (maxPrice) qs.set('maxPrice', maxPrice);
+      const pIso = toSafeIso(pickup);
+      const rIso = toSafeIso(ret);
+      if (pIso && rIso) {
+        qs.set('pickup', pIso);
+        qs.set('return', rIso);
+      }
+      if (onlyAvailable) qs.set('onlyAvailable', 'true');
+      try {
+        const res = await fetch(`/api/cars?${qs}`, { signal: controller.signal });
+        if (!res.ok) throw new Error();
+        const data = (await res.json()) as { vehicles: Vehicle[] };
+        if (!controller.signal.aborted) setVehicles(data.vehicles);
+      } catch {
+        if (!controller.signal.aborted) setFilterError(true);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
     }, 250);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [search, category, maxPrice, pickup, ret, onlyAvailable]);
 
   const handleReset = () => {
@@ -72,7 +72,6 @@ export function FleetCatalogClient({
     setPickup('');
     setRet('');
     setOnlyAvailable(false);
-    fetchFiltered({ reset: true });
   };
 
   const pickupIso = toSafeIso(pickup) ?? undefined;
@@ -80,7 +79,7 @@ export function FleetCatalogClient({
 
   return (
     <div className="space-y-6">
-      {/* Pure Crystal Glass Filter Bar */}
+      {filterError && <p role="alert">Could not refresh the fleet. Check your connection and try again.</p>}
       <CrystalCard elevated className="p-4 sm:p-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
           <div className="lg:col-span-2">

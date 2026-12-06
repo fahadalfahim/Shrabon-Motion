@@ -1,4 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
+import { entityIdSchema } from '@/lib/validation/ids';
+import { readLimitedBody } from '@/lib/http/body';
 import { dbQuery } from '@/lib/db/postgres';
 import { apiError } from '@/lib/http/api';
 import { recordBookingPayment, verifyWebhookSignature } from '@/modules/payments/service';
@@ -13,7 +16,7 @@ export async function POST(
       return NextResponse.json({ error: 'Unsupported webhook provider.' }, { status: 400 });
     }
 
-    const rawBody = await req.text();
+    const rawBody = new TextDecoder().decode(await readLimitedBody(req, 32 * 1024));
     const signature = req.headers.get('x-shrabon-signature') || req.headers.get('x-webhook-signature');
 
     if (!verifyWebhookSignature(provider, rawBody, signature)) {
@@ -25,13 +28,16 @@ export async function POST(
       return NextResponse.json({ error: 'Webhook signature verification failed.' }, { status: 401 });
     }
 
-    const payload = JSON.parse(rawBody) as {
-      bookingId: string;
-      transactionId: string;
-      amountBdt: number;
-      category?: 'rental' | 'security_deposit';
-    };
-
+    const parsed = z.object({
+      bookingId: entityIdSchema,
+      transactionId: z.string().trim().min(1).max(120),
+      amountBdt: z.number().positive().max(999999999),
+      category: z.enum(['rental', 'security_deposit']).optional(),
+    }).safeParse(JSON.parse(rawBody));
+    if (!parsed.success) {
+      return NextResponse.json({ error: 'Invalid payment details.' }, { status: 400 });
+    }
+    const payload = parsed.data;
     const sysRes = await dbQuery<{ id: string }>(
       "SELECT id FROM profiles WHERE is_active = true ORDER BY created_at ASC LIMIT 1"
     );

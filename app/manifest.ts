@@ -4,13 +4,13 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Shrabon Motion',
     short_name: 'Shrabon',
-    description: 'Premium Pure Crystal Glassmorphism Car Rental Platform for Bangladesh',
+    description: 'Premium car rental across Bangladesh',
     start_url: '/',
     scope: '/',
     display: 'standalone',
     orientation: 'portrait-primary',
-    background_color: '#050506',
-    theme_color: '#050506',
+    background_color: '#0c1424',
+    theme_color: '#0c1424',
     categories: ['travel', 'business', 'lifestyle'],
     icons: [
       {

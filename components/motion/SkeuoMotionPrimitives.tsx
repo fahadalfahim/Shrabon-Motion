@@ -22,7 +22,7 @@ export function MotionScrollBar() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX, transformOrigin: '0%' }}
-      className="fixed top-0 left-0 right-0 h-[2.5px] z-[70] bg-gradient-to-r from-white/40 via-white to-white/40 pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[2.5px] z-[70] bg-[var(--cta-primary-bg)] pointer-events-none"
     />
   );
 }

@@ -1,6 +1,6 @@
 import { loadLocalEnv } from './load-env';
 loadLocalEnv();
-import { applyMigrationsToQueryable, dbQuery, isPgliteConfigured } from '../lib/db/postgres';
+import { applyMigrationsToQueryable, dbQuery, isPgliteConfigured, postgresConnectionString } from '../lib/db/postgres';
 import { Pool } from 'pg';
 
 async function main() {
@@ -18,8 +18,7 @@ async function main() {
   }
 
   const pool = new Pool({
-    connectionString: url,
-    ssl: url.includes('localhost') || url.includes('127.0.0.1') ? undefined : { rejectUnauthorized: false },
+    connectionString: postgresConnectionString(url),
   });
 
   try {

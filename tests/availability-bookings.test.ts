@@ -1,3 +1,4 @@
+import { reserveLoginAttempt } from '@/lib/security/login-limit';
 import crypto from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { dbQuery } from '@/lib/db/postgres';
@@ -29,6 +30,35 @@ describe('PostgreSQL Availability Engine, Concurrency Locks & Financial Ledger',
     const vRes = await dbQuery<{ id: string }>('SELECT id FROM vehicles ORDER BY featured_order ASC');
     vehicleIds = vRes.rows.map((r) => r.id);
     expect(vehicleIds.length).toBe(4);
+  });
+
+  it('reserves a shared login budget atomically and reopens after expiry', async () => {
+    const now = 2000000000;
+    const attempts = await Promise.all(Array.from({ length: 12 }, (_, index) =>
+      reserveLoginAttempt(index % 2 ? ' Example@Local.test ' : 'example@local.test', now)
+    ));
+    expect(attempts.filter((attempt) => attempt.allowed)).toHaveLength(10);
+    expect((await reserveLoginAttempt('example@local.test', now + 60)).allowed).toBe(true);
+  });
+
+  it('enforces independent report, booking and audit permissions', async () => {
+    await expect(getAdminDashboardAnalytics({ role_slug: 'staff', permissions: [] })).rejects.toThrow('FORBIDDEN');
+    const limited = await getAdminDashboardAnalytics({ role_slug: 'staff', permissions: ['reports.read'] });
+    expect(limited.recentActivity).toEqual([]);
+    expect(limited.upcomingPickups).toEqual([]);
+    expect(limited.upcomingReturns).toEqual([]);
+    expect(limited.overdueReturns).toEqual([]);
+  });
+
+  it('limits operational RPC execution to privileged database roles', async () => {
+    const result = await dbQuery<{ exposed: boolean }>(
+      `SELECT EXISTS (
+        SELECT 1 FROM pg_proc p CROSS JOIN LATERAL aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) acl
+        WHERE p.proname IN ('record_payment_atomic', 'transition_booking_status_atomic', 'create_guest_booking_atomic')
+          AND acl.grantee = 0 AND acl.privilege_type = 'EXECUTE'
+      ) AS exposed`
+    );
+    expect(result.rows[0].exposed).toBe(false);
   });
 
   it('prevents overlapping concurrent guest bookings under race conditions', async () => {
@@ -284,7 +314,7 @@ describe('PostgreSQL Availability Engine, Concurrency Locks & Financial Ledger',
       idempotencyKey: 'idem-2',
     });
 
-    const dash = await getAdminDashboardAnalytics();
+    const dash = await getAdminDashboardAnalytics({ role_slug: 'super_admin', permissions: [] });
     expect(dash.kpis.totalRevenueBdt).toBe(10000);
     expect(dash.kpis.heldDepositsBdt).toBe(25000);
 

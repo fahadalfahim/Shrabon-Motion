@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { hasPermission } from '@/lib/security/permissions';
 import { getAdminSession } from '@/lib/auth/admin-session';
 import { dbQuery } from '@/lib/db/postgres';
 import { buildSimplePdf, type PdfLine } from '@/lib/export/pdf';
@@ -13,9 +14,16 @@ export async function GET(
     const { id } = await context.params;
     const token = req.nextUrl.searchParams.get('token');
     const docType = req.nextUrl.searchParams.get('type') || 'invoice';
+    if (!['invoice', 'receipt', 'agreement'].includes(docType)) {
+      return NextResponse.json({ error: 'Invalid document type.' }, { status: 400 });
+    }
     const session = await getAdminSession();
 
-    if (!session && !token) {
+    const staffAccess = session && hasPermission(session, 'bookings.read');
+    if (session && !staffAccess && !token) {
+      return NextResponse.json({ error: 'Insufficient permissions.' }, { status: 403 });
+    }
+    if (!staffAccess && !token) {
       return NextResponse.json({ error: 'Authentication or valid guest token required.' }, { status: 401 });
     }
 
@@ -53,7 +61,7 @@ export async function GET(
       return NextResponse.json({ error: 'Booking not found.' }, { status: 404 });
     }
 
-    if (!session && token && hashTrackingToken(token) !== row.tracking_token_hash) {
+    if (!staffAccess && token && hashTrackingToken(token) !== row.tracking_token_hash) {
       return NextResponse.json({ error: 'Invalid tracking token.' }, { status: 403 });
     }
 
@@ -69,7 +77,7 @@ export async function GET(
       { text: `Current Status: ${row.status.toUpperCase()}` },
       { text: `Guest Name: ${row.customer_name}` },
       {
-        text: `Mobile: ${session ? row.customer_phone : row.customer_phone.replace(/(\d{4})\d+(\d{2})/, '$1*****$2')}`,
+        text: `Mobile: ${staffAccess ? row.customer_phone : row.customer_phone.replace(/(\d{4})\d+(\d{2})/, '$1*****$2')}`,
       },
       { text: `Vehicle: ${row.vehicle_name_en} (${row.vehicle_reg})` },
       { text: `Pickup Window: ${new Date(row.pickup_datetime).toUTCString()}` },

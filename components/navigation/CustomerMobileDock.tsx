@@ -16,11 +16,11 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
 
-const DOCK_SPRING = {
+const IOS_DOCK_SPRING = {
   type: 'spring' as const,
-  stiffness: 720,
+  stiffness: 520,
   damping: 32,
-  mass: 0.42,
+  mass: 0.52,
 };
 
 export function CustomerMobileDock({ whatsappNumber = '+8801700000000' }: { whatsappNumber?: string }) {
@@ -68,7 +68,6 @@ export function CustomerMobileDock({ whatsappNumber = '+8801700000000' }: { what
     },
   ];
 
-  // Clear optimistic pill state whenever route completes, and warm route cache immediately
   useEffect(() => {
     setPendingHref(null);
   }, [pathname]);
@@ -88,7 +87,11 @@ export function CustomerMobileDock({ whatsappNumber = '+8801700000000' }: { what
     setFabOpen(false);
   };
 
-  const renderDockTab = (item: { href: string; label: string; icon: React.ComponentType<{ className?: string }> }) => {
+  const renderDockTab = (item: {
+    href: string;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }) => {
     const Icon = item.icon;
     const active = isTabActive(item.href);
     return (
@@ -98,37 +101,41 @@ export function CustomerMobileDock({ whatsappNumber = '+8801700000000' }: { what
         prefetch
         onPointerDown={() => triggerDockTap(item.href)}
         onClick={() => triggerDockTap(item.href)}
-        className="relative min-h-[50px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium touch-manipulation select-none"
+        className="relative min-h-[52px] rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium touch-manipulation select-none"
       >
         {active ? (
           <motion.span
-            layoutId="cust-mobile-pill"
-            transition={DOCK_SPRING}
-            className="absolute inset-1 rounded-xl bg-white/15 border border-white/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]"
-          />
-        ) : null}
-        {active ? (
-          <motion.span
-            layoutId="cust-mobile-glowbar"
-            transition={DOCK_SPRING}
-            className="absolute top-1.5 w-5 h-[2.5px] rounded-full bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)]"
+            layoutId="ios-dock-pill"
+            transition={IOS_DOCK_SPRING}
+            className="ios-dock-pill absolute inset-1 rounded-2xl"
           />
         ) : null}
         <motion.div
-          animate={active ? { y: -2, scale: 1.15 } : { y: 0, scale: 1 }}
-          whileTap={{ scale: 0.78 }}
-          transition={DOCK_SPRING}
+          animate={active ? { y: -2.5, scale: 1.16 } : { y: 0, scale: 1 }}
+          whileTap={{ scale: 0.8 }}
+          transition={IOS_DOCK_SPRING}
           className="relative z-10 flex items-center justify-center"
         >
-          <Icon className={`w-4 h-4 transition-colors duration-100 ${active ? 'text-white' : 'text-[var(--skeuo-bezel-muted)]'}`} />
+          <Icon
+            className={`w-[18px] h-[18px] transition-colors duration-150 ${
+              active ? 'text-white' : 'text-white/55'
+            }`}
+          />
         </motion.div>
         <span
-          className={`relative z-10 transition-colors duration-100 ${
-            active ? 'text-white font-semibold' : 'text-[var(--skeuo-bezel-muted)]'
+          className={`relative z-10 transition-colors duration-150 ${
+            active ? 'text-white font-semibold' : 'text-white/60'
           }`}
         >
           {item.label}
         </span>
+        {active ? (
+          <motion.span
+            layoutId="ios-dock-dot"
+            transition={IOS_DOCK_SPRING}
+            className="relative z-10 w-1 h-1 rounded-full bg-white shadow-[0_0_8px_#fff] mt-0.5"
+          />
+        ) : null}
       </Link>
     );
   };
@@ -141,38 +148,37 @@ export function CustomerMobileDock({ whatsappNumber = '+8801700000000' }: { what
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.14 }}
+            transition={{ duration: 0.16 }}
             onClick={() => setFabOpen(false)}
-            className="lg:hidden fixed inset-0 z-40 bg-black/55"
+            className="lg:hidden fixed inset-0 z-40 bg-black/60"
           />
         ) : null}
       </AnimatePresence>
 
-      <div className="lg:hidden fixed bottom-2.5 left-3 right-3 z-50 safe-bottom pointer-events-none">
+      {/* Dark iOS-Inspired Smooth Floating Dock */}
+      <div className="lg:hidden fixed bottom-3 left-3 right-3 z-50 safe-bottom pointer-events-none">
         <div className="mx-auto max-w-md relative pointer-events-auto">
-          {/* Action-Focused Radial Pop Fan above Center FAB */}
           <AnimatePresence>
             {fabOpen ? (
               <motion.div
-                initial={{ opacity: 0, y: 16, scale: 0.92 }}
+                initial={{ opacity: 0, y: 18, scale: 0.93 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 12, scale: 0.92 }}
-                transition={{ type: 'spring', stiffness: 620, damping: 30, mass: 0.5 }}
-                className="mb-3.5 grid grid-cols-2 gap-2.5 p-3 glass-modal rounded-3xl"
+                exit={{ opacity: 0, y: 14, scale: 0.93 }}
+                transition={IOS_DOCK_SPRING}
+                className="mb-3.5 grid grid-cols-2 gap-2.5 p-3 ios-floating-dock rounded-[28px]"
               >
-                <div className="glass-highlight-overlay" />
                 {fabActions.map((act, idx) => {
                   const Icon = act.icon;
                   const cardBody = (
                     <motion.div
                       initial={{ opacity: 0, y: 8, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ delay: idx * 0.025, type: 'spring', stiffness: 550, damping: 28 }}
+                      transition={{ delay: idx * 0.03, ...IOS_DOCK_SPRING }}
                       whileHover={{ y: -2, scale: 1.02 }}
-                      whileTap={{ scale: 0.91 }}
-                      className="relative z-10 glass-interactive crystal-sheen rounded-2xl p-3 flex items-center gap-2.5 min-h-[48px] touch-manipulation"
+                      whileTap={{ scale: 0.92 }}
+                      className="relative z-10 bg-white/10 hover:bg-white/15 border border-white/15 crystal-sheen rounded-2xl p-3 flex items-center gap-2.5 min-h-[48px] text-white touch-manipulation"
                     >
-                      <span className="skeuo-dial w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+                      <span className="ios-orb-fab w-8 h-8 rounded-full flex items-center justify-center shrink-0">
                         <Icon className="w-4 h-4" />
                       </span>
                       <span className="text-xs font-semibold leading-tight">{act.label}</span>
@@ -204,24 +210,23 @@ export function CustomerMobileDock({ whatsappNumber = '+8801700000000' }: { what
             ) : null}
           </AnimatePresence>
 
-          {/* Tactile Skeuomorphic Pill Bar + Elevated Bold Center FAB */}
           <nav
             aria-label="Mobile Navigation"
-            className="skeuo-bezel rounded-[26px] px-2 py-1.5 grid grid-cols-5 items-center relative"
+            className="ios-floating-dock rounded-[30px] px-2.5 py-1.5 grid grid-cols-5 items-center relative"
           >
             {leftItems.map(renderDockTab)}
 
-            {/* Bold Action-Focused Center FAB */}
-            <div className="relative flex flex-col items-center justify-center -mt-7">
+            {/* Elevated iOS Orb Center FAB */}
+            <div className="relative flex flex-col items-center justify-center -mt-6">
               <motion.button
                 type="button"
                 aria-label={messages.nav.bookNow}
                 aria-expanded={fabOpen}
                 whileHover={{ scale: 1.08, y: -2 }}
                 whileTap={{ scale: 0.84 }}
-                transition={{ type: 'spring', stiffness: 640, damping: 24 }}
+                transition={IOS_DOCK_SPRING}
                 onClick={() => setFabOpen((o) => !o)}
-                className="skeuo-dial fab-halo w-[60px] h-[60px] rounded-full flex flex-col items-center justify-center cursor-pointer border-2 border-white/85 relative touch-manipulation"
+                className="ios-orb-fab w-[58px] h-[58px] rounded-full flex flex-col items-center justify-center cursor-pointer relative touch-manipulation"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   {fabOpen ? (

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { getRuntimeEnvVar } from '@/lib/config/runtime-env';
 
+let devSessionSecret: string | undefined;
 const DEFAULT_DEV_PEPPER = 'shrabon-dev-local-only-pepper-change-in-production';
 
 function getPepper(): string {
@@ -15,14 +16,13 @@ function getPepper(): string {
 }
 
 function getAuthSecret(): string {
-  const secret = getRuntimeEnvVar('AUTH_SESSION_SECRET') || getRuntimeEnvVar('SUPABASE_SERVICE_ROLE_KEY');
-  if (!secret) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error('AUTH_SESSION_SECRET must be set in production.');
-    }
-    return 'shrabon-dev-session-secret-change-in-production';
+  const secret = getRuntimeEnvVar('AUTH_SESSION_SECRET');
+  if (process.env.NODE_ENV === 'production' && (!secret || Buffer.byteLength(secret) < 32)) {
+    throw new Error('Staff session signing is not configured.');
   }
-  return secret;
+  if (secret) return secret;
+  devSessionSecret ??= crypto.randomBytes(32).toString('hex');
+  return devSessionSecret;
 }
 
 /** Generate a 256-bit unguessable guest tracking token + its stored SHA-256 hash. */
@@ -113,6 +113,7 @@ export function signSessionToken(payload: Omit<SignedSessionPayload, 'exp'>, ttl
 }
 
 export function verifySessionToken(token: string): SignedSessionPayload | null {
+  if (token.length > 4096) return null;
   const parts = token.split('.');
   if (parts.length !== 2) return null;
   const [encoded, sig] = parts;
@@ -122,7 +123,7 @@ export function verifySessionToken(token: string): SignedSessionPayload | null {
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
   try {
     const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as SignedSessionPayload;
-    if (!parsed.sub || !parsed.exp || parsed.exp < Math.floor(Date.now() / 1000)) {
+    if (typeof parsed.sub !== 'string' || !parsed.sub || !Number.isSafeInteger(parsed.exp) || parsed.exp <= Math.floor(Date.now() / 1000)) {
       return null;
     }
     return parsed;
@@ -134,9 +135,20 @@ export function verifySessionToken(token: string): SignedSessionPayload | null {
 /** Lightweight in-memory rate limiter for API routes (backed by sliding window). */
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 
+let nextSweep = 0;
+
 export function checkRateLimit(key: string, limit: number, windowMs: number): { allowed: boolean; remaining: number; resetAt: number } {
   const now = Date.now();
+  if (now >= nextSweep) {
+    for (const [bucket, entry] of rateBuckets) {
+      if (entry.resetAt <= now) rateBuckets.delete(bucket);
+    }
+    nextSweep = now + 60_000;
+  }
   const current = rateBuckets.get(key);
+  if (!current && rateBuckets.size >= 20_000) {
+    return { allowed: false, remaining: 0, resetAt: nextSweep };
+  }
   if (!current || current.resetAt <= now) {
     const next = { count: 1, resetAt: now + windowMs };
     rateBuckets.set(key, next);

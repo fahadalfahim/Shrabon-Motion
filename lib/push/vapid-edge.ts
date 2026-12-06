@@ -143,6 +143,7 @@ export async function sendWebPushEdge(
   const body = concatBytes(header, ciphertext);
 
   const res = await fetch(sub.endpoint, {
+    redirect: 'error',
     method: 'POST',
     headers: {
       Authorization: `vapid t=${jwt}, k=${vapid.publicKey}`,

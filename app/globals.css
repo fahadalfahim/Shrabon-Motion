@@ -6,6 +6,7 @@
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     overflow-x: clip;
+    touch-action: pan-x pan-y;
   }
 
   body {
@@ -14,6 +15,8 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     overflow-x: clip;
+    touch-action: pan-x pan-y;
+    overscroll-behavior-y: contain;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -22,6 +25,15 @@
   *::before,
   *::after {
     box-sizing: border-box;
+  }
+}
+
+/* Prevent Safari/Android accidental auto-zoom when tapping form controls */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }
 

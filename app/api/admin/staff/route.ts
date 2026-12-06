@@ -11,7 +11,7 @@ const staffSchema = z.object({
   fullName: z.string().min(2).max(120),
   phone: z.string().max(30).optional(),
   roleId: entityIdSchema,
-  password: z.string().min(10),
+  password: z.string().min(10).max(1024),
 });
 
 export async function GET() {
@@ -72,10 +72,13 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     const session = await requireAdminSession('staff.manage');
-    const body = (await req.json()) as { id: string; is_active?: boolean; role_id?: string };
-    if (!body.id) {
+    const parsed = z.object({
+      id: entityIdSchema, is_active: z.boolean().optional(), role_id: entityIdSchema.optional(),
+    }).strict().safeParse(await req.json());
+    if (!parsed.success) {
       return NextResponse.json({ error: 'Staff ID required.' }, { status: 400 });
     }
+    const body = parsed.data;
     if (body.id === session.id && body.is_active === false) {
       return NextResponse.json({ error: 'You cannot deactivate your own active admin account.' }, { status: 400 });
     }

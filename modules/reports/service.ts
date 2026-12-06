@@ -1,8 +1,13 @@
+import type { AdminUserSession } from '@/types';
+import { hasPermission } from '@/lib/security/permissions';
 import { dbQuery } from '@/lib/db/postgres';
 import { listVehicles } from '@/modules/cars/service';
 import { releaseExpiredPendingHolds } from '@/modules/availability/service';
 
-export async function getAdminDashboardAnalytics(dateFrom?: string, dateTo?: string) {
+export async function getAdminDashboardAnalytics(session: Pick<AdminUserSession, 'role_slug' | 'permissions'>, dateFrom?: string, dateTo?: string) {
+  if (!hasPermission(session, 'reports.read')) throw new Error('FORBIDDEN');
+  const canReadBookings = hasPermission(session, 'bookings.read');
+  const canReadAudit = hasPermission(session, 'audit.read');
   await releaseExpiredPendingHolds();
   const vehicles = await listVehicles({ includeArchived: false });
 
@@ -82,28 +87,28 @@ export async function getAdminDashboardAnalytics(dateFrom?: string, dateTo?: str
          GROUP BY v.id, v.name_en
          ORDER BY v.featured_order ASC`
       ),
-      dbQuery(
+      canReadBookings ? dbQuery(
         `SELECT b.id, b.booking_code, b.customer_name, b.pickup_datetime, b.pickup_location, v.name_en AS vehicle_name_en
          FROM bookings b JOIN vehicles v ON v.id = b.vehicle_id
          WHERE b.status IN ('approved', 'confirmed') AND b.pickup_datetime >= now()
          ORDER BY b.pickup_datetime ASC LIMIT 8`
-      ),
-      dbQuery(
+      ) : { rows: [] },
+      canReadBookings ? dbQuery(
         `SELECT b.id, b.booking_code, b.customer_name, b.return_datetime, v.name_en AS vehicle_name_en
          FROM bookings b JOIN vehicles v ON v.id = b.vehicle_id
          WHERE b.status = 'active' AND b.return_datetime >= now()
          ORDER BY b.return_datetime ASC LIMIT 8`
-      ),
-      dbQuery(
+      ) : { rows: [] },
+      canReadBookings ? dbQuery(
         `SELECT b.id, b.booking_code, b.customer_name, b.return_datetime, v.name_en AS vehicle_name_en
          FROM bookings b JOIN vehicles v ON v.id = b.vehicle_id
          WHERE b.status = 'active' AND b.return_datetime < now()
          ORDER BY b.return_datetime ASC`
-      ),
-      dbQuery(
+      ) : { rows: [] },
+      canReadAudit ? dbQuery(
         `SELECT id, actor_type, action, entity_type, entity_id, created_at
          FROM audit_logs ORDER BY created_at DESC LIMIT 12`
-      ),
+      ) : { rows: [] },
     ]);
 
   const totalRevenue = Number(revenueStats.rows[0]?.total_revenue || 0);

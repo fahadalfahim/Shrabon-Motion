@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import type { PushSubscription } from 'web-push';
 import { getRuntimeEnvVar } from '@/lib/config/runtime-env';
 import { dbQuery } from '@/lib/db/postgres';
+import { isSupportedPushEndpoint } from '@/lib/security/push-endpoint';
 import { sendWebPushEdge } from '@/lib/push/vapid-edge';
 
 async function getWebPush() {
@@ -216,6 +217,9 @@ export async function dispatchAdminNotification(
           }
 
           try {
+            if (device.endpoint !== device.subscription_json.endpoint || !isSupportedPushEndpoint(device.endpoint)) {
+              throw new Error('Unsupported browser push subscription.');
+            }
             const payload = JSON.stringify({
               title: input.title,
               body: input.body,

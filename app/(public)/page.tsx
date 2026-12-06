@@ -1,4 +1,5 @@
 import React from 'react';
+import styles from './home.module.css';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -35,109 +36,52 @@ export default async function HomePage() {
   const displayFleet = featured.length > 0 ? featured : vehicles.slice(0, 4);
   const whatsappHref = `https://wa.me/${cms.brand.whatsapp.replace(/[^\d]/g, '')}`;
 
+  const useCampaignImage = !cms.hero.heroImage || cms.hero.heroImage === '/images/hero-car.webp';
+
   return (
-    <div className="space-y-16 sm:space-y-24 pb-16">
-      {/* SECTION 01: FLAGSHIP HERO SHOWCASE + SEPARATE QUICK SEARCH COMMAND BAR */}
-      <section className="px-3 sm:px-6 pt-5 sm:pt-8">
-        <div className="mx-auto max-w-7xl space-y-4">
-          <div className="glass-surface-elevated rounded-[30px] overflow-hidden relative">
-            <div className="glass-highlight-overlay" />
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-4 items-center p-5 sm:p-8 lg:p-10">
-              {/* Editorial Value Proposition & Unified Stat Capsule */}
-              <div className="lg:col-span-6 space-y-5 relative z-10">
-                <CrystalBadge tone="info">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>{cms.hero.eyebrow}</span>
-                </CrystalBadge>
-
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-[1.12]">
-                  {cms.hero.title}
-                </h1>
-
-                <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-xl">
-                  {cms.hero.subtitle}
-                </p>
-
-                <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <Link
-                    href="/cars"
-                    style={{
-                      backgroundColor: 'var(--cta-primary-bg)',
-                      color: 'var(--cta-primary-text)',
-                      borderColor: 'var(--cta-primary-border)',
-                    }}
-                    className="crystal-sheen min-h-[48px] px-6 rounded-2xl border inline-flex items-center justify-center gap-2 text-sm font-semibold transition-transform hover:-translate-y-0.5 active:scale-95"
-                  >
-                    <span>{cms.hero.primaryCta}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="glass-interactive crystal-sheen min-h-[48px] px-5 rounded-2xl inline-flex items-center justify-center gap-2 text-sm font-medium transition-transform hover:-translate-y-0.5 active:scale-95"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>{t.nav.whatsapp}</span>
-                  </a>
-                </div>
-
-                {/* Single Clean Unified Liquid Glass Stat Bar */}
-                {cms.hero.stats.length > 0 ? (
-                  <div className="glass-surface rounded-2xl p-3 sm:p-4 grid grid-cols-3 divide-x divide-[var(--glass-border-subtle)] text-center sm:text-left">
-                    {cms.hero.stats.map((st, idx) => (
-                      <div key={idx} className="px-2 sm:px-3 first:pl-0 last:pr-0">
-                        <div className="text-lg sm:text-2xl font-bold tracking-tight">
-                          {st.value}
-                        </div>
-                        <div className="text-[10px] sm:text-xs text-[var(--text-muted)] mt-0.5 truncate">
-                          {st.label}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
-
-              {/* Clean Studio Visual Window + Integrated MFS Ready Capsule */}
-              <div className="lg:col-span-6 relative z-10 space-y-3">
-                <div className="glass-surface rounded-[24px] overflow-hidden aspect-video relative">
-                  <img
-                    src={cms.hero.heroImage || '/images/hero-car.webp'}
-                    alt="Shrabon Motion Flagship Vehicle"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent pointer-events-none" />
-                  <div
-                    style={{
-                      backgroundColor: 'rgba(10, 11, 15, 0.72)',
-                      borderColor: 'rgba(255, 255, 255, 0.28)',
-                      backdropFilter: 'none',
-                      WebkitBackdropFilter: 'none',
-                    }}
-                    className="absolute bottom-3 left-3 right-3 rounded-2xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-white"
-                  >
-                    <span className="font-medium">
-                      {locale === 'bn'
-                        ? 'গেস্ট বুকিং • লগইন প্রয়োজন নেই'
-                        : 'Guest Booking • Zero Registration'}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <BkashLogo className="h-6 scale-90" />
-                      <NagadLogo className="h-6 scale-90" />
-                      <RocketLogo className="h-6 scale-90" />
-                    </div>
-                  </div>
-                </div>
+    <div className={styles.home}>
+      <section className="px-3 sm:px-6 pt-4 sm:pt-6">
+        <div className="mx-auto max-w-7xl">
+          <div className={styles.hero}>
+            <picture className={styles.scene}>
+              {useCampaignImage && <source media="(max-width: 899px)" srcSet="/images/metro-night-mobile.webp" />}
+              <img
+                src={useCampaignImage ? '/images/metro-night.webp' : cms.hero.heroImage}
+                alt=""
+                fetchPriority="high"
+              />
+            </picture>
+            <div className={styles.intro}>
+              <p className={styles.eyebrow}>{cms.hero.eyebrow}</p>
+              <h1>{cms.hero.title}</h1>
+              <p className={styles.description}>{cms.hero.subtitle}</p>
+              <div className={styles.actions}>
+                <Link href="/cars">{cms.hero.primaryCta}<ArrowRight size={17} /></Link>
+                <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+                  <MessageCircle size={17} />{t.nav.whatsapp}
+                </a>
               </div>
             </div>
           </div>
-
-          {/* Standalone Floating Liquid Quick Availability Bar */}
-          <MotionReveal delay={0.05}>
+          <div className={styles.tripBar}>
             <AvailabilitySearchBar />
-          </MotionReveal>
+          </div>
+          <div className={styles.details}>
+            {cms.hero.stats.length > 0 && (
+              <dl className={styles.stats}>
+                {cms.hero.stats.map((stat) => (
+                  <div key={stat.label}>
+                    <dt>{stat.label}</dt>
+                    <dd>{stat.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <div className={styles.payments}>
+              <span>{locale === 'bn' ? 'গেস্ট বুকিং' : 'Guest booking'}</span>
+              <div className="flex items-center gap-2"><BkashLogo /><NagadLogo /><RocketLogo /></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -147,9 +91,6 @@ export default async function HomePage() {
           <MotionReveal>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div className="space-y-2">
-                <CrystalBadge tone="neutral">
-                  <span>01 · {locale === 'bn' ? 'প্রিমিয়াম ফ্লিট' : 'CURATED FLEET'}</span>
-                </CrystalBadge>
                 <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
                   {t.home.featuredTitle}
                 </h2>
@@ -169,11 +110,10 @@ export default async function HomePage() {
 
           {!cms.configured ? (
             <CrystalCard className="p-6 text-sm text-[var(--status-warning-text)]">
-              Database is not yet configured. Connect PostgreSQL/Supabase in `.env.local` and run
-              `npm run db:migrate && npm run db:seed`.
+              {locale === 'bn' ? 'গাড়ির তালিকা এখন পাওয়া যাচ্ছে না। কিছুক্ষণ পরে আবার দেখুন।' : 'The fleet is temporarily unavailable. Please check back shortly.'}
             </CrystalCard>
           ) : (
-            <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+            <MotionStaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {displayFleet.map((vehicle) => (
                 <MotionStaggerItem key={vehicle.id}>
                   <VehicleCard vehicle={vehicle} />
@@ -189,9 +129,6 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl space-y-6">
           <MotionReveal>
             <div className="space-y-2 max-w-2xl">
-              <CrystalBadge tone="neutral">
-                <span>02 · {locale === 'bn' ? 'সহজ বুকিং ধাপ' : 'HOW IT WORKS'}</span>
-              </CrystalBadge>
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
                 {t.home.processTitle}
               </h2>
@@ -235,9 +172,6 @@ export default async function HomePage() {
           <div className="space-y-6">
             <MotionReveal>
               <div className="space-y-2 max-w-2xl">
-                <CrystalBadge tone="neutral">
-                  <span>03 · {locale === 'bn' ? 'আমাদের মানদণ্ড' : 'THE CRYSTAL STANDARD'}</span>
-                </CrystalBadge>
                 <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
                   {cms.about.title}
                 </h2>
@@ -267,9 +201,6 @@ export default async function HomePage() {
             <div className="space-y-6">
               <MotionReveal>
                 <div className="space-y-2">
-                  <CrystalBadge tone="neutral">
-                    <span>04 · {locale === 'bn' ? 'অতিথিদের অভিজ্ঞতা' : 'GUEST VOICES'}</span>
-                  </CrystalBadge>
                   <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
                     {t.home.reviewsTitle}
                   </h2>
@@ -298,11 +229,6 @@ export default async function HomePage() {
       {/* SECTION 05: FAQ & DIRECT CONCIERGE RESERVATION */}
       <section className="px-3 sm:px-6">
         <div className="mx-auto max-w-7xl space-y-6">
-          <MotionReveal>
-            <CrystalBadge tone="neutral">
-              <span>05 · {locale === 'bn' ? 'প্রশ্ন ও যোগাযোগ' : 'ANSWERS & CONCIERGE'}</span>
-            </CrystalBadge>
-          </MotionReveal>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <MotionReveal className="lg:col-span-7 space-y-4">
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">{t.home.faqTitle}</h2>

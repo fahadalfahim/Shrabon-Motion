@@ -60,7 +60,7 @@ export function SiteHeader({
     <header className="sticky top-0 z-50 safe-top px-3 sm:px-6 pt-3">
       {/* Tactile Skeuomorphic + Pure Crystal Top Hardware Command Capsule */}
       <motion.div
-        initial={{ y: -12, opacity: 0 }}
+        initial={false}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 420, damping: 28 }}
         className="mx-auto max-w-7xl skeuo-bezel rounded-full px-2.5 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2 overflow-hidden"
@@ -70,14 +70,13 @@ export function SiteHeader({
         <Link
           href="/"
           prefetch
-          className="relative z-10 min-w-0 shrink min-h-[40px] flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-full pr-1 transition-transform active:scale-95 touch-manipulation"
+          className="relative z-10 min-w-0 shrink min-h-[44px] flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] rounded-full pr-1 transition-transform active:scale-95 touch-manipulation"
         >
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.85)] shrink-0 animate-pulse hidden sm:inline-block" />
           <ShrabonLogo brandName={brandName} />
         </Link>
 
         {/* Desktop Nav with Sliding Hardware Pill Thumb */}
-        <nav aria-label="Primary" className="relative z-10 hidden lg:flex items-center gap-1 bg-black/25 rounded-full p-1 border border-white/10">
+        <nav aria-label="Primary" className="relative z-10 hidden xl:flex items-center gap-1 bg-black/25 rounded-full p-1 border border-white/10">
           {navItems.map((item) => {
             const active =
               item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
@@ -85,7 +84,8 @@ export function SiteHeader({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative min-h-[36px] px-3.5 rounded-full flex items-center text-xs sm:text-sm font-medium transition-colors ${
+                aria-current={active ? 'page' : undefined}
+                className={`relative min-h-[44px] px-3.5 rounded-full flex items-center text-xs sm:text-sm font-medium transition-colors ${
                   active ? 'text-[#0a0a0d] font-semibold' : 'text-white/75 hover:text-white'
                 }`}
               >
@@ -111,7 +111,7 @@ export function SiteHeader({
             transition={{ type: 'spring', stiffness: 600, damping: 26 }}
             onClick={() => setLocale(locale === 'en' ? 'bn' : 'en')}
             aria-label="Toggle language"
-            className="min-h-[36px] sm:min-h-[40px] px-2.5 sm:px-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white flex items-center gap-1.5 text-[11px] sm:text-xs font-medium cursor-pointer shrink-0 touch-manipulation"
+            className="min-h-[44px] sm:min-h-[44px] px-2.5 sm:px-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white flex items-center gap-1.5 text-[11px] sm:text-xs font-medium cursor-pointer shrink-0 touch-manipulation"
           >
             <Globe className="w-3.5 h-3.5 shrink-0" />
             <span className="whitespace-nowrap">{locale === 'en' ? 'বাংলা' : 'EN'}</span>
@@ -125,7 +125,7 @@ export function SiteHeader({
             onClick={cycleTheme}
             aria-label={`Switch theme (current: ${theme})`}
             title={`${messages.theme.label}: ${theme}`}
-            className="min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px] px-2 sm:px-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer shrink-0 touch-manipulation"
+            className="min-h-[44px] min-w-[44px] sm:min-h-[44px] sm:min-w-[44px] px-2 sm:px-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white flex items-center justify-center gap-1.5 text-xs font-medium cursor-pointer shrink-0 touch-manipulation"
           >
             {theme === 'dark' ? (
               <Moon className="w-4 h-4" />
@@ -143,7 +143,7 @@ export function SiteHeader({
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.92 }}
               onClick={promptInstall}
-              className="hidden sm:inline-flex min-h-[40px] px-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white items-center gap-1.5 text-xs font-medium cursor-pointer"
+              className="hidden sm:inline-flex min-h-[44px] px-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white items-center gap-1.5 text-xs font-medium cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>App</span>
@@ -156,7 +156,7 @@ export function SiteHeader({
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:inline-flex min-h-[40px] px-3.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white items-center gap-1.5 text-xs font-medium"
+            className="hidden md:inline-flex min-h-[44px] px-3.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white items-center gap-1.5 text-xs font-medium"
           >
             <MessageCircle className="w-3.5 h-3.5" />
             <span>WhatsApp</span>
@@ -164,7 +164,7 @@ export function SiteHeader({
 
           <Link
             href="/cars"
-            className="hidden sm:inline-flex skeuo-dial crystal-sheen min-h-[40px] px-4 rounded-full items-center justify-center text-xs sm:text-sm font-bold hover:-translate-y-0.5 active:scale-95 transition-transform"
+            className="hidden sm:inline-flex skeuo-dial crystal-sheen min-h-[44px] px-4 rounded-full items-center justify-center text-xs sm:text-sm font-bold hover:-translate-y-0.5 active:scale-95 transition-transform"
           >
             {messages.nav.bookNow}
           </Link>
@@ -176,7 +176,7 @@ export function SiteHeader({
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="lg:hidden skeuo-dial h-9 w-9 sm:min-h-[40px] sm:min-w-[40px] rounded-full flex items-center justify-center cursor-pointer shrink-0 touch-manipulation"
+            className="xl:hidden skeuo-dial h-11 w-11 sm:min-h-[44px] sm:min-w-[44px] rounded-full flex items-center justify-center cursor-pointer shrink-0 touch-manipulation"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </motion.button>
@@ -190,7 +190,7 @@ export function SiteHeader({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.97 }}
             transition={{ type: 'spring', stiffness: 360, damping: 26 }}
-            className="lg:hidden mx-auto max-w-7xl mt-2 glass-modal rounded-3xl p-4 space-y-2"
+            className="xl:hidden mx-auto max-w-7xl mt-2 glass-modal rounded-3xl p-4 space-y-2"
           >
             <div className="glass-highlight-overlay" />
             <div className="relative z-10 grid grid-cols-1 gap-1.5">

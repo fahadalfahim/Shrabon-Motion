@@ -47,7 +47,7 @@ export function ShrabonLogo({
           <span
             className={`${showSubtitleOnMobile ? 'block' : 'hidden sm:block'} text-[10px] tracking-[0.16em] uppercase opacity-65 mt-0.5 whitespace-nowrap`}
           >
-            Dhaka • Crystal Fleet
+            Dhaka • Bangladesh
           </span>
         </span>
       ) : null}

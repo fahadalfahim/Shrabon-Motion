@@ -34,6 +34,8 @@ interface AppContextValue {
   promptInstall: () => Promise<void>;
   iosGuideOpen: boolean;
   setIosGuideOpen: (open: boolean) => void;
+  installBannerOpen: boolean;
+  dismissInstallBanner: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -54,6 +56,15 @@ export function AppProvider({
   const [isIosSafari, setIsIosSafari] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
   const [iosGuideOpen, setIosGuideOpen] = useState(false);
+  const [installBannerOpen, setInstallBannerOpen] = useState(false);
+
+  const toast = useCallback((item: Omit<ToastItem, 'id'>) => {
+    const id = Math.random().toString(36).slice(2);
+    setToasts((prev) => [...prev, { ...item, id }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 4500);
+  }, []);
 
   // Sync theme on mount & media change
   useEffect(() => {
@@ -77,27 +88,77 @@ export function AppProvider({
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  // Register Service Worker & detect Android / iOS PWA capabilities
+  useEffect(() => {
+    const canvas = getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas').trim();
+    if (canvas) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas);
+  }, [resolvedTheme]);
+
+  // Register Service Worker, prevent accidental mobile pinch zoom, & manage auto-PWA prompt
   useEffect(() => {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
     }
 
     const ua = window.navigator.userAgent;
-    const isIos = /iPhone|iPad|iPod/i.test(ua);
+    const isIos =
+      /iPhone|iPad|iPod/i.test(ua) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const standalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       Boolean((window.navigator as unknown as { standalone?: boolean }).standalone);
     setIsIosSafari(isIos);
     setIsStandalone(standalone);
 
+    const wasDismissed =
+      typeof window !== 'undefined' &&
+      (sessionStorage.getItem('shrabon-install-dismissed') === '1' ||
+        localStorage.getItem('shrabon-app-installed') === '1');
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (!standalone && !wasDismissed) {
+      timer = setTimeout(() => {
+        setInstallBannerOpen(true);
+      }, 950);
+    }
+
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
+      if (!standalone && sessionStorage.getItem('shrabon-install-dismissed') !== '1') {
+        setInstallBannerOpen(true);
+      }
     };
+
+    const onAppInstalled = () => {
+      localStorage.setItem('shrabon-app-installed', '1');
+      setDeferredPrompt(null);
+      setInstallBannerOpen(false);
+      setIosGuideOpen(false);
+      setIsStandalone(true);
+      toast({
+        title: 'Shrabon Motion Installed',
+        description: 'Added to your Home Screen for native app launch.',
+        variant: 'success',
+      });
+    };
+
+    const preventGesture = (e: Event) => {
+      e.preventDefault();
+    };
+
     window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-  }, []);
+    window.addEventListener('appinstalled', onAppInstalled);
+    document.addEventListener('gesturestart', preventGesture, { passive: false });
+    document.addEventListener('gesturechange', preventGesture, { passive: false });
+
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+      document.removeEventListener('gesturestart', preventGesture);
+      document.removeEventListener('gesturechange', preventGesture);
+    };
+  }, [toast]);
 
   const setTheme = useCallback((mode: ThemeMode) => {
     localStorage.setItem('shrabon-theme', mode);
@@ -121,25 +182,28 @@ export function AppProvider({
     [router]
   );
 
-  const toast = useCallback((item: Omit<ToastItem, 'id'>) => {
-    const id = Math.random().toString(36).slice(2);
-    setToasts((prev) => [...prev, { ...item, id }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 4500);
+  const dismissInstallBanner = useCallback(() => {
+    setInstallBannerOpen(false);
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('shrabon-install-dismissed', '1');
+    }
   }, []);
 
   const promptInstall = useCallback(async () => {
     if (deferredPrompt) {
       await deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
+      const choice = await deferredPrompt.userChoice;
       setDeferredPrompt(null);
+      if (choice.outcome === 'accepted') {
+        setInstallBannerOpen(false);
+      }
       return;
     }
-    if (isIosSafari && !isStandalone) {
+    if (!isStandalone) {
+      setInstallBannerOpen(false);
       setIosGuideOpen(true);
     }
-  }, [deferredPrompt, isIosSafari, isStandalone]);
+  }, [deferredPrompt, isStandalone]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -158,11 +222,13 @@ export function AppProvider({
           promptInstall,
           iosGuideOpen,
           setIosGuideOpen,
+          installBannerOpen,
+          dismissInstallBanner,
         }}
       >
         <MotionScrollBar />
         {children}
-        {/* Pure Crystal Glass + Skeuomorphic Animated Toast Stack */}
+        {/* Pure Crystal Glass Animated Toast Stack */}
         <div
           aria-live="polite"
           className="fixed bottom-24 lg:bottom-5 right-4 z-[90] flex flex-col gap-2 max-w-[calc(100vw-2rem)] sm:max-w-sm safe-bottom pointer-events-none"
@@ -203,6 +269,8 @@ export function AppProvider({
 
 export function useApp() {
   const ctx = useContext(AppContext);
-  if (!ctx) throw new Error('useApp must be used inside AppProvider');
+  if (!ctx) {
+    throw new Error('useApp must be used within AppProvider');
+  }
   return ctx;
 }

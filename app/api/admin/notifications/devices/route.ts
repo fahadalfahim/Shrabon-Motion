@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isSupportedPushEndpoint } from '@/lib/security/push-endpoint';
 import { z } from 'zod';
 import { requireAdminSession } from '@/lib/auth/admin-session';
 import { dbQuery } from '@/lib/db/postgres';
@@ -8,7 +9,7 @@ const registerSchema = z.object({
   channel: z.enum(['web_push', 'fcm', 'onesignal']).default('web_push'),
   deviceLabel: z.string().max(120).optional(),
   platform: z.string().max(80).optional(),
-  endpoint: z.string().min(8),
+  endpoint: z.string().min(8).max(2048),
   subscriptionJson: z.record(z.string(), z.unknown()).optional(),
   fcmToken: z.string().optional(),
 });
@@ -22,6 +23,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid push subscription payload.' }, { status: 400 });
     }
 
+    if (parsed.data.channel === 'web_push' && (
+      !isSupportedPushEndpoint(parsed.data.endpoint) ||
+      parsed.data.subscriptionJson?.endpoint !== parsed.data.endpoint
+    )) {
+      return NextResponse.json({ error: 'Unsupported browser push subscription.' }, { status: 400 });
+    }
     const res = await dbQuery<{ id: string }>(
       `INSERT INTO notification_devices (
         profile_id, channel, device_label, platform, endpoint, subscription_json, fcm_token, is_active, failure_count
@@ -35,6 +42,7 @@ export async function POST(req: NextRequest) {
             is_active = true,
             failure_count = 0,
             last_error = NULL
+        WHERE notification_devices.profile_id = EXCLUDED.profile_id
       RETURNING id`,
       [
         session.id,
@@ -47,6 +55,9 @@ export async function POST(req: NextRequest) {
       ]
     );
 
+    if (!res.rows.length) {
+      return NextResponse.json({ error: 'Device registration unavailable.' }, { status: 409 });
+    }
     return NextResponse.json({ deviceId: res.rows[0].id }, { status: 201 });
   } catch (err) {
     return apiError(err);

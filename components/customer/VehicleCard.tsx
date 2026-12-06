@@ -48,7 +48,7 @@ export function VehicleCard({
       transition={{ type: 'spring', stiffness: 340, damping: 24 }}
       className="h-full"
     >
-      <CrystalCard interactive className="flex flex-col h-full">
+      <CrystalCard interactive className="flex flex-col h-full overflow-hidden">
         {/* Studio Image Frame with Strict 16:9 Ratio */}
         <Link href={`/cars/${vehicle.slug}${query}`} className="block relative aspect-video w-full overflow-hidden bg-black/40 group">
           <img
@@ -78,7 +78,7 @@ export function VehicleCard({
         <div className="space-y-3">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="text-base sm:text-lg font-semibold tracking-tight truncate">
+              <h3 className="text-lg sm:text-2xl font-semibold tracking-tight">
                 {name}
               </h3>
               <p className="text-xs text-[var(--text-muted)] truncate">
@@ -86,7 +86,7 @@ export function VehicleCard({
               </p>
             </div>
             <div className="text-right shrink-0">
-              <div className="text-base sm:text-lg font-bold tracking-tight">
+              <div className="text-base sm:text-xl font-bold tracking-tight tabular-nums">
                 ৳{vehicle.base_daily_rate_bdt.toLocaleString()}
               </div>
               <div className="text-[11px] text-[var(--text-muted)]">{messages.cars.perDay}</div>

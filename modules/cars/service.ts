@@ -108,7 +108,7 @@ export async function listVehicles(params?: {
 
 export async function getVehicleBySlugOrId(slugOrId: string): Promise<Vehicle | null> {
   const res = await dbQuery<Vehicle>(
-    `SELECT * FROM vehicles WHERE id = $1 OR slug = $1 LIMIT 1`,
+    `SELECT * FROM vehicles WHERE (id::text = $1 OR slug = $1) LIMIT 1`,
     [slugOrId]
   );
   const row = res.rows[0];

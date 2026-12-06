@@ -20,15 +20,15 @@ export function VehicleRevenueChart({
     <div className="w-full h-64 min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 8 }}>
-          <CartesianGrid stroke="rgba(255,255,255,0.1)" strokeDasharray="3 3" />
+          <CartesianGrid stroke="var(--glass-border-subtle)" strokeDasharray="3 3" />
           <XAxis
             dataKey="name_en"
             tick={{ fill: 'currentColor', fontSize: 11 }}
-            axisLine={{ stroke: 'rgba(255,255,255,0.2)' }}
+            axisLine={{ stroke: 'var(--glass-border)' }}
           />
           <YAxis
             tick={{ fill: 'currentColor', fontSize: 11 }}
-            axisLine={{ stroke: 'rgba(255,255,255,0.2)' }}
+            axisLine={{ stroke: 'var(--glass-border)' }}
           />
           <Tooltip
             contentStyle={{
@@ -39,8 +39,8 @@ export function VehicleRevenueChart({
               fontSize: '12px',
             }}
           />
-          <Bar dataKey="revenue_bdt" name="Revenue (৳)" fill="#ffffff" radius={[6, 6, 0, 0]} />
-          <Bar dataKey="expense_bdt" name="Expenses (৳)" fill="rgba(255,255,255,0.38)" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="revenue_bdt" name="Revenue (৳)" fill="var(--cta-primary-bg)" radius={[6, 6, 0, 0]} />
+          <Bar dataKey="expense_bdt" name="Expenses (৳)" fill="var(--text-muted)" radius={[6, 6, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
