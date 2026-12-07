@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
+import { trackEvent } from '@/lib/analytics/gtag';
 import { ShrabonLogo } from '@/components/navigation/ShrabonLogo';
 
 export function SiteHeader({
@@ -156,6 +157,7 @@ export function SiteHeader({
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackEvent('whatsapp_click', { location: 'header_desktop' })}
             className="hidden md:inline-flex min-h-[44px] px-3.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white items-center gap-1.5 text-xs font-medium"
           >
             <MessageCircle className="w-3.5 h-3.5" />
@@ -210,6 +212,7 @@ export function SiteHeader({
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackEvent('whatsapp_click', { location: 'header_mobile_drawer' })}
                   className="glass-interactive min-h-[44px] px-3 rounded-xl flex items-center justify-center gap-2 text-xs font-medium"
                 >
                   <MessageCircle className="w-4 h-4" />

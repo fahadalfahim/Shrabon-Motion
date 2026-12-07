@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Calendar, Search } from 'lucide-react';
 import { toSafeIso } from '@/lib/date/dhaka';
 import { useApp } from '@/components/providers/AppProvider';
+import { trackEvent } from '@/lib/analytics/gtag';
 import { CrystalButton } from '@/components/glass/CrystalButton';
 import { CrystalField, CrystalInput } from '@/components/glass/CrystalInput';
 
@@ -26,6 +27,7 @@ export function AvailabilitySearchBar() {
     const pIso = toSafeIso(pickup);
     const rIso = toSafeIso(ret);
     if (!pIso || !rIso) return;
+    trackEvent('check_availability', { pickup_iso: pIso, return_iso: rIso });
     router.push(`/cars?pickup=${encodeURIComponent(pIso)}&return=${encodeURIComponent(rIso)}&onlyAvailable=true`);
   };
 

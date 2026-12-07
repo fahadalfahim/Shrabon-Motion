@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
 import { MotionScrollBar } from '@/components/motion/SkeuoMotionPrimitives';
+import { trackEvent } from '@/lib/analytics/gtag';
 import en from '@/locales/en.json';
 import bn from '@/locales/bn.json';
 import type { Locale, ThemeMode } from '@/types';
@@ -135,6 +136,7 @@ export function AppProvider({
       setInstallBannerOpen(false);
       setIosGuideOpen(false);
       setIsStandalone(true);
+      trackEvent('app_installed');
       toast({
         title: 'Ventures Travel Installed',
         description: 'Added to your Home Screen for native app launch.',
@@ -190,6 +192,7 @@ export function AppProvider({
   }, []);
 
   const promptInstall = useCallback(async () => {
+    trackEvent('install_pwa_prompt');
     if (deferredPrompt) {
       await deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice;

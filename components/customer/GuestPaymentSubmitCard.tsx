@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Send } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
+import { trackEvent } from '@/lib/analytics/gtag';
 import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
 import { CrystalButton } from '@/components/glass/CrystalButton';
 import {
@@ -37,6 +38,7 @@ export function GuestPaymentSubmitCard({
     String(Math.max(500, balanceDueBdt > 0 ? balanceDueBdt : securityDepositBdt || 1000))
   );
   const [submitting, setSubmitting] = useState(false);
+  const [companyWebsite, setCompanyWebsite] = useState('');
 
   if (bookingStatus === 'cancelled' || bookingStatus === 'rejected') {
     return null;
@@ -72,6 +74,7 @@ export function GuestPaymentSubmitCard({
           amountBdt: numericAmount,
           senderPhone: senderPhone.trim(),
           transactionId: transactionId.trim(),
+          companyWebsite: companyWebsite || undefined,
         }),
       });
       const data = (await res.json()) as { error?: string; receiptNumber?: string };
@@ -85,6 +88,12 @@ export function GuestPaymentSubmitCard({
       }
 
       setTransactionId('');
+      trackEvent('submit_mfs_payment', {
+        method,
+        payment_category: paymentCategory,
+        value: numericAmount,
+        currency: 'BDT',
+      });
       toast({
         title: locale === 'bn' ? 'পেমেন্ট তথ্য জমা হয়েছে' : 'MFS Payment Submitted',
         description:
@@ -124,6 +133,18 @@ export function GuestPaymentSubmitCard({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="sr-only" aria-hidden="true">
+          <label htmlFor="mfs-company-website">Website</label>
+          <input
+            id="mfs-company-website"
+            name="companyWebsite"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={companyWebsite}
+            onChange={(e) => setCompanyWebsite(e.target.value)}
+          />
+        </div>
         <MfsPaymentSelector
           method={method}
           onMethodChange={handleMethodChange}

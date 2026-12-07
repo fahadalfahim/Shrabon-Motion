@@ -9,8 +9,16 @@ import { getGuestBookingByTrackingToken } from '@/modules/bookings/service';
 import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
 import { GuestPaymentSubmitCard } from '@/components/customer/GuestPaymentSubmitCard';
 import { PaymentMethodBrandBadge } from '@/components/payments/PaymentMethodIcons';
+import { buildCanonicalMetadata } from '@/lib/seo/metadata';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = buildCanonicalMetadata({
+  title: 'Booking Status & Receipt',
+  description: 'Encrypted guest booking tracking page.',
+  path: '/booking/track',
+  noIndex: true,
+});
 
 export default async function GuestBookingTrackPage({
   params,

@@ -68,7 +68,7 @@ fs.writeFileSync(
     {
       version: 1,
       include: ['/*'],
-      exclude: ['/_next/static/*', '/images/*', '/icons/*', '/sw.js', '/offline.html'],
+      exclude: ['/_next/static/*', '/images/*', '/icons/*', '/sw.js', '/offline.html', '/favicon.ico'],
     },
     null,
     2

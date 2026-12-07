@@ -4,8 +4,16 @@ import { ShieldCheck } from 'lucide-react';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { loadPublicCms } from '@/lib/cms/public-data';
 import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
+import { buildCanonicalMetadata } from '@/lib/seo/metadata';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = buildCanonicalMetadata({
+  title: 'About Ventures Travel — Khilkhet, Dhaka',
+  description:
+    'Learn about Ventures Travel, led by Founder & CEO Syed Rasekul Islam at Lake City Concord Shopping Complex, Khilkhet, Dhaka — executive car rental & travel across Bangladesh.',
+  path: '/about',
+});
 
 export default async function AboutPage() {
   const locale = await getRequestLocale();

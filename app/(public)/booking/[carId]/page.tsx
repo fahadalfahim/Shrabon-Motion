@@ -7,8 +7,16 @@ import { getRequestLocale, getMessages } from '@/lib/i18n/server';
 import { loadPublicCms } from '@/lib/cms/public-data';
 import { getVehicleBySlugOrId } from '@/modules/cars/service';
 import { BookingWizardClient } from '@/components/customer/BookingWizardClient';
+import { buildCanonicalMetadata } from '@/lib/seo/metadata';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = buildCanonicalMetadata({
+  title: 'Complete Reservation — Ventures Travel',
+  description: 'Guest car rental reservation form.',
+  path: '/booking',
+  noIndex: true,
+});
 
 export default async function BookingPage({
   params,

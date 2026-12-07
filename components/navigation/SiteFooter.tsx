@@ -109,7 +109,7 @@ export function SiteFooter({
               <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
                 {messages.brand.tagline}
               </p>
-              <p className="text-xs text-white/55">
+              <p className="text-xs text-white/75">
                 BDT (৳) • Bangladesh Luxury &amp; Executive Car Rental
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -120,7 +120,7 @@ export function SiteFooter({
             </div>
 
             <div className="space-y-2.5">
-              <h3 className="text-xs uppercase tracking-[0.16em] text-white/50 font-semibold">
+              <h3 className="text-xs uppercase tracking-[0.16em] text-white/75 font-semibold">
                 Explore
               </h3>
               <ul className="space-y-1.5 text-sm">
@@ -143,19 +143,19 @@ export function SiteFooter({
             </div>
 
             <div className="space-y-2.5">
-              <h3 className="text-xs uppercase tracking-[0.16em] text-white/50 font-semibold">
+              <h3 className="text-xs uppercase tracking-[0.16em] text-white/75 font-semibold">
                 Concierge &amp; Leadership
               </h3>
-              <p className="text-xs font-semibold text-white/90">
-                {founderName} <span className="text-white/55 font-normal">({founderTitle})</span>
+              <p className="text-xs font-semibold text-white/95">
+                {founderName} <span className="text-white/75 font-normal">({founderTitle})</span>
               </p>
-              <p className="text-sm text-white/80">{address}</p>
+              <p className="text-sm text-white/85">{address}</p>
               <p className="text-sm font-medium text-white">{phone}</p>
-              <p className="text-xs text-white/55">{email}</p>
+              <p className="text-xs text-white/75">{email}</p>
             </div>
 
             <div className="space-y-3">
-              <h3 className="text-xs uppercase tracking-[0.16em] text-white/50 font-semibold">
+              <h3 className="text-xs uppercase tracking-[0.16em] text-white/75 font-semibold">
                 Install Mobile App
               </h3>
               <div className="flex flex-col gap-2">
@@ -191,7 +191,7 @@ export function SiteFooter({
             </div>
           </div>
 
-          <div className="relative z-10 mt-8 pt-5 border-t border-white/12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-white/55">
+          <div className="relative z-10 mt-8 pt-5 border-t border-white/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-white/75">
             <span>© {new Date().getFullYear()} {brandName}. All rights reserved.</span>
             <span>Dark iOS Crystal Architecture • Zero Customer Login Required</span>
           </div>

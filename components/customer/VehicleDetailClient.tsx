@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
+import { trackEvent } from '@/lib/analytics/gtag';
 import { toSafeIso } from '@/lib/date/dhaka';
 import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
 import { CrystalField, CrystalInput } from '@/components/glass/CrystalInput';
@@ -48,6 +49,16 @@ export function VehicleDetailClient({
   const description = locale === 'bn' ? vehicle.description_bn : vehicle.description_en;
   const terms = locale === 'bn' ? vehicle.terms_bn : vehicle.terms_en;
   const features = locale === 'bn' ? vehicle.features_bn : vehicle.features_en;
+
+  useEffect(() => {
+    trackEvent('view_item', {
+      item_id: vehicle.id,
+      item_name: vehicle.name_en,
+      item_category: vehicle.category,
+      price: vehicle.base_daily_rate_bdt,
+      currency: 'BDT',
+    });
+  }, [vehicle.id, vehicle.name_en, vehicle.category, vehicle.base_daily_rate_bdt]);
 
   useEffect(() => {
     let cancelled = false;
@@ -131,11 +142,16 @@ export function VehicleDetailClient({
 
         <CrystalCard elevated className="p-3 sm:p-4 space-y-3">
           <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-black/50">
-            <img src={activeImg} alt={name} className="w-full h-full object-cover" />
+            <img
+              src={activeImg}
+              alt={`${name} — ${vehicle.brand} ${vehicle.year} Car Rental in Bangladesh`}
+              decoding="async"
+              className="w-full h-full object-cover"
+            />
           </div>
           {images.length > 1 ? (
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-              {images.map((img) => (
+              {images.map((img, idx) => (
                 <button
                   key={img.id}
                   type="button"
@@ -146,7 +162,13 @@ export function VehicleDetailClient({
                       : 'border-[var(--glass-border-subtle)] opacity-75 hover:opacity-100'
                   }`}
                 >
-                  <img src={img.url} alt={name} className="w-full h-full object-cover" />
+                  <img
+                    src={img.url}
+                    alt={`${name} gallery view ${idx + 1}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover"
+                  />
                 </button>
               ))}
             </div>
@@ -307,6 +329,14 @@ export function VehicleDetailClient({
             {avail?.available ? (
               <Link
                 href={bookingHref}
+                onClick={() =>
+                  trackEvent('begin_checkout', {
+                    item_id: vehicle.id,
+                    item_name: vehicle.name_en,
+                    value: quote?.rental_total_bdt ?? vehicle.base_daily_rate_bdt,
+                    currency: 'BDT',
+                  })
+                }
                 style={{
                   backgroundColor: 'var(--cta-primary-bg)',
                   color: 'var(--cta-primary-text)',

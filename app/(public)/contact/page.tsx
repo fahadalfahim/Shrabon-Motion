@@ -3,8 +3,17 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { loadPublicCms } from '@/lib/cms/public-data';
 import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
+import { TrackedExternalLink } from '@/components/analytics/TrackedExternalLink';
+import { buildCanonicalMetadata } from '@/lib/seo/metadata';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = buildCanonicalMetadata({
+  title: 'Contact Ventures Travel — Khilkhet, Dhaka',
+  description:
+    'Contact Ventures Travel Founder & CEO Syed Rasekul Islam at Lake City Concord Shopping Complex, Khilkhet, Dhaka 1229. Phone/WhatsApp: +880 1760-366666, Email: info@venturestravel.com.',
+  path: '/contact',
+});
 
 export default async function ContactPage() {
   const locale = await getRequestLocale();
@@ -74,10 +83,10 @@ export default async function ContactPage() {
               Direct dispatch assistance for airport arrivals, corporate packages, and itinerary edits.
             </p>
           </div>
-          <a
+          <TrackedExternalLink
             href={whatsappHref}
-            target="_blank"
-            rel="noopener noreferrer"
+            eventName="whatsapp_click"
+            eventParams={{ location: 'contact_page' }}
             style={{
               backgroundColor: 'var(--cta-primary-bg)',
               color: 'var(--cta-primary-text)',
@@ -86,7 +95,7 @@ export default async function ContactPage() {
           >
             <MessageCircle className="w-4 h-4" />
             <span>Message on WhatsApp</span>
-          </a>
+          </TrackedExternalLink>
         </CrystalCard>
       </div>
     </div>

@@ -15,6 +15,7 @@ export function ShrabonLogo({
         <img
           src="/images/brand-logo.png"
           alt={brandName}
+          decoding="async"
           className="w-full h-full object-contain"
         />
       </span>

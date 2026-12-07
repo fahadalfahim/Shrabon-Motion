@@ -23,6 +23,7 @@ const createBookingSchema = z.object({
   handoverPreferenceNote: z.string().max(300).optional(),
   customerNotes: z.string().max(1000).optional(),
   couponCode: z.string().max(40).optional(),
+  companyWebsite: z.string().max(200).optional(),
   mfsPayment: z
     .object({
       method: z.enum(['bkash', 'nagad', 'rocket']),
@@ -65,6 +66,16 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message || 'Please check all required booking fields.' },
+        { status: 400 }
+      );
+    }
+
+    if (parsed.data.companyWebsite && parsed.data.companyWebsite.trim().length > 0) {
+      return NextResponse.json({ error: 'Invalid booking request.' }, { status: 400 });
+    }
+    if (parsed.data.customerPhone.replace(/\D/g, '').length < 8) {
+      return NextResponse.json(
+        { error: 'Please provide a valid mobile number with at least 8 digits.' },
         { status: 400 }
       );
     }

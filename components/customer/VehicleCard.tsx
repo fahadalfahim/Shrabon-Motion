@@ -53,8 +53,9 @@ export function VehicleCard({
         <Link href={`/cars/${vehicle.slug}${query}`} className="block relative aspect-video w-full overflow-hidden bg-black/40 group">
           <img
             src={primaryImage}
-            alt={name}
+            alt={`${name} — ${vehicle.brand} ${vehicle.year} Car Rental in Bangladesh`}
             loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.06]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20 pointer-events-none" />

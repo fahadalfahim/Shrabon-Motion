@@ -8,8 +8,18 @@ import { loadPublicCms } from '@/lib/cms/public-data';
 import { getGuestBookingByTrackingToken } from '@/modules/bookings/service';
 import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
 import { AnimatedSuccessCheck } from '@/components/customer/AnimatedSuccessCheck';
+import { BookingSuccessTracker } from '@/components/analytics/BookingSuccessTracker';
+import { TrackedExternalLink } from '@/components/analytics/TrackedExternalLink';
+import { buildCanonicalMetadata } from '@/lib/seo/metadata';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = buildCanonicalMetadata({
+  title: 'Booking Request Submitted — Ventures Travel',
+  description: 'Confirmation and encrypted tracking details for your rental request.',
+  path: '/booking/success',
+  noIndex: true,
+});
 
 export default async function BookingSuccessPage({
   searchParams,
@@ -44,6 +54,11 @@ export default async function BookingSuccessPage({
 
   return (
     <div className="px-3 sm:px-6 pt-8 pb-16">
+      <BookingSuccessTracker
+        bookingCode={b.booking_code}
+        vehicleName={v.name_en}
+        totalBdt={Number(b.final_total_bdt)}
+      />
       <div className="mx-auto max-w-3xl">
         <CrystalCard elevated className="p-6 sm:p-10 space-y-6">
           <div className="text-center space-y-3">
@@ -132,16 +147,16 @@ export default async function BookingSuccessPage({
               <span>{t.booking.success.trackButton}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
-            <a
+            <TrackedExternalLink
               href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
+              eventName="whatsapp_click"
+              eventParams={{ location: 'booking_success', booking_code: b.booking_code }}
               className="glass-interactive min-h-[48px] px-5 rounded-xl flex items-center justify-center gap-2 text-sm font-medium"
             >
               <MessageCircle className="w-4 h-4" />
               <span>{t.booking.success.whatsappButton}</span>
               <ExternalLink className="w-3.5 h-3.5 opacity-60" />
-            </a>
+            </TrackedExternalLink>
           </div>
         </CrystalCard>
       </div>

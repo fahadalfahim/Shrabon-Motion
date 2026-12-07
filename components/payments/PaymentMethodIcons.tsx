@@ -20,6 +20,8 @@ export function BkashLogo({
         <img
           src="/images/payments/bkash-icon.png"
           alt="bKash"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover"
         />
       </span>
@@ -32,6 +34,8 @@ export function BkashLogo({
       <img
         src="/images/payments/bkash-icon.png"
         alt="bKash"
+        loading="lazy"
+        decoding="async"
         className="w-5 h-5 rounded-md object-cover shrink-0"
       />
       <span className="text-[12px] font-extrabold tracking-tight text-[#E2136E] leading-none">
@@ -57,6 +61,8 @@ export function NagadLogo({
         <img
           src="/images/payments/nagad-icon.png"
           alt="Nagad"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-contain"
         />
       </span>
@@ -69,6 +75,8 @@ export function NagadLogo({
       <img
         src="/images/payments/nagad-icon.png"
         alt="Nagad"
+        loading="lazy"
+        decoding="async"
         className="w-5 h-5 object-contain shrink-0"
       />
       <span className="text-[12px] font-extrabold tracking-tight text-[#ED1C24] leading-none">
@@ -94,6 +102,8 @@ export function RocketLogo({
         <img
           src="/images/payments/rocket-icon.png"
           alt="DBBL Rocket"
+          loading="lazy"
+          decoding="async"
           className="w-full h-full object-contain"
         />
       </span>
@@ -106,6 +116,8 @@ export function RocketLogo({
       <img
         src="/images/payments/rocket-icon.png"
         alt="DBBL Rocket"
+        loading="lazy"
+        decoding="async"
         className="w-5 h-5 object-contain shrink-0"
       />
       <span className="text-[12px] font-extrabold tracking-tight text-[#e39df0] leading-none">

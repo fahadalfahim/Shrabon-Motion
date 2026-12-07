@@ -6,8 +6,16 @@ import { listVehicles } from '@/modules/cars/service';
 import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
 import { MotionReveal } from '@/components/motion/SkeuoMotionPrimitives';
 import { FleetCatalogClient } from '@/components/customer/FleetCatalogClient';
+import { buildCanonicalMetadata } from '@/lib/seo/metadata';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = buildCanonicalMetadata({
+  title: 'Car Rental Fleet in Dhaka & Bangladesh',
+  description:
+    'Browse verified executive sedans, 7-seater hybrid MPVs, and SUVs from Ventures Travel with transparent BDT daily, weekly, and monthly rates.',
+  path: '/cars',
+});
 
 export default async function CarsPage({
   searchParams,

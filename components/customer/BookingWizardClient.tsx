@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { toSafeIso } from '@/lib/date/dhaka';
 import { useApp } from '@/components/providers/AppProvider';
+import { trackEvent } from '@/lib/analytics/gtag';
 import { CrystalButton } from '@/components/glass/CrystalButton';
 import { CrystalBadge, CrystalCard } from '@/components/glass/CrystalCard';
 import {
@@ -77,6 +78,7 @@ export function BookingWizardClient({
   const [mfsTransactionId, setMfsTransactionId] = useState('');
   const [mfsAmountBdt, setMfsAmountBdt] = useState('1000');
   const [mfsCategory, setMfsCategory] = useState<'rental' | 'security_deposit'>('rental');
+  const [companyWebsite, setCompanyWebsite] = useState('');
 
   const [avail, setAvail] = useState<AvailabilityCheckResult | null>(null);
   const [price, setPrice] = useState<PriceBreakdown | null>(null);
@@ -162,6 +164,7 @@ export function BookingWizardClient({
           handoverPreferenceNote: handoverPreferenceNote.trim() || undefined,
           customerNotes: customerNotes || undefined,
           couponCode: couponCode.trim() || undefined,
+          companyWebsite: companyWebsite || undefined,
           mfsPayment:
             checkoutMethod !== 'pay_later' && mfsSenderPhone.trim() && mfsTransactionId.trim()
               ? {
@@ -188,6 +191,14 @@ export function BookingWizardClient({
         return;
       }
 
+      trackEvent('booking_submitted', {
+        item_id: vehicle.id,
+        item_name: vehicle.name_en,
+        payment_method: checkoutMethod,
+        value: price?.rental_total_bdt ?? vehicle.base_daily_rate_bdt,
+        currency: 'BDT',
+      });
+
       // Only transition to /booking/success after confirmed backend DB persistence
       router.push(
         `/booking/success?code=${encodeURIComponent(payload.bookingCode)}&token=${encodeURIComponent(
@@ -203,6 +214,18 @@ export function BookingWizardClient({
 
   return (
     <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="sr-only" aria-hidden="true">
+        <label htmlFor="booking-company-website">Company website</label>
+        <input
+          id="booking-company-website"
+          name="companyWebsite"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          value={companyWebsite}
+          onChange={(e) => setCompanyWebsite(e.target.value)}
+        />
+      </div>
       {/* Main Form Steps */}
       <div className="lg:col-span-7 space-y-5 min-w-0">
         {/* Step 1: Schedule & Availability */}
@@ -516,7 +539,8 @@ export function BookingWizardClient({
           <div className="flex items-center gap-3.5 pb-4 border-b border-[var(--glass-border-subtle)]">
             <img
               src={primaryImg}
-              alt={name}
+              alt={`${name} — ${vehicle.brand} ${vehicle.year}`}
+              decoding="async"
               className="w-24 aspect-video rounded-xl object-cover shrink-0 border border-[var(--glass-border)]"
             />
             <div className="min-w-0">

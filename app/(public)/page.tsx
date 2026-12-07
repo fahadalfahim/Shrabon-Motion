@@ -24,8 +24,18 @@ import {
   MotionStaggerItem,
 } from '@/components/motion/SkeuoMotionPrimitives';
 import { BkashLogo, NagadLogo, RocketLogo } from '@/components/payments/PaymentMethodIcons';
+import { TrackedExternalLink } from '@/components/analytics/TrackedExternalLink';
+import { APP_URL, buildCanonicalMetadata } from '@/lib/seo/metadata';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata = buildCanonicalMetadata({
+  title: 'Ventures Travel — Car Rental & Travel Services Across Bangladesh',
+  description:
+    'Ventures Travel (Khilkhet, Dhaka) — Your Journey. Your Freedom. Executive car rental, chauffeur-driven sedans, 7-seater MPVs, and SUVs across Bangladesh with instant availability and BDT booking.',
+  path: '/',
+  absoluteTitle: true,
+});
 
 export default async function HomePage() {
   const locale = await getRequestLocale();
@@ -38,8 +48,105 @@ export default async function HomePage() {
 
   const useCampaignImage = !cms.hero.heroImage || cms.hero.heroImage === '/images/hero-car.webp';
 
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': ['Organization', 'AutoRental', 'LocalBusiness'],
+        '@id': `${APP_URL}/#organization`,
+        name: 'Ventures Travel',
+        alternateName: ['Ventures Travel Bangladesh', 'Ventures'],
+        slogan: 'Your Journey. Your Freedom.',
+        description:
+          'Ventures Travel provides executive car rental, chauffeur service, airport transfers, and intercity travel services across Dhaka and all Bangladesh.',
+        url: APP_URL,
+        logo: `${APP_URL}/images/brand-logo.png`,
+        image: `${APP_URL}/images/og-cover.png`,
+        telephone: '+8801760366666',
+        email: 'info@venturestravel.com',
+        priceRange: '৳৳',
+        currenciesAccepted: 'BDT',
+        paymentAccepted: 'Cash, bKash, Nagad, DBBL Rocket, Bank Transfer',
+        founder: {
+          '@type': 'Person',
+          name: 'Syed Rasekul Islam',
+          jobTitle: 'Founder & CEO',
+        },
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'Lake City Concord Shopping Complex, Khilkhet',
+          addressLocality: 'Dhaka',
+          postalCode: '1229',
+          addressCountry: 'BD',
+        },
+        areaServed: {
+          '@type': 'Country',
+          name: 'Bangladesh',
+        },
+        openingHoursSpecification: [
+          {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: [
+              'Monday',
+              'Tuesday',
+              'Wednesday',
+              'Thursday',
+              'Friday',
+              'Saturday',
+              'Sunday',
+            ],
+            opens: '07:00',
+            closes: '23:30',
+          },
+        ],
+        contactPoint: {
+          '@type': 'ContactPoint',
+          telephone: '+8801760366666',
+          contactType: 'customer service',
+          areaServed: 'BD',
+          availableLanguage: ['English', 'Bengali'],
+        },
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${APP_URL}/#website`,
+        url: APP_URL,
+        name: 'Ventures Travel',
+        description: 'Your Journey. Your Freedom. Car Rental & Travel Services Across Bangladesh',
+        publisher: { '@id': `${APP_URL}/#organization` },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${APP_URL}/cars?search={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      },
+      ...(cms.faq.items.length > 0
+        ? [
+            {
+              '@type': 'FAQPage',
+              '@id': `${APP_URL}/#faq`,
+              mainEntity: cms.faq.items.map((item) => ({
+                '@type': 'Question',
+                name: item.q,
+                acceptedAnswer: {
+                  '@type': 'Answer',
+                  text: item.a,
+                },
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+
   return (
     <div className={styles.home}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+        }}
+      />
       <section className="px-3 sm:px-6 pt-4 sm:pt-6">
         <div className="mx-auto max-w-7xl">
           <div className={styles.hero}>
@@ -47,8 +154,9 @@ export default async function HomePage() {
               {useCampaignImage && <source media="(max-width: 899px)" srcSet="/images/metro-night-mobile.webp" />}
               <img
                 src={useCampaignImage ? '/images/metro-night.webp' : cms.hero.heroImage}
-                alt=""
+                alt="Ventures Travel executive car rental and chauffeur services across Dhaka and Bangladesh"
                 fetchPriority="high"
+                decoding="async"
               />
             </picture>
             <div className={styles.intro}>
@@ -57,9 +165,13 @@ export default async function HomePage() {
               <p className={styles.description}>{cms.hero.subtitle}</p>
               <div className={styles.actions}>
                 <Link href="/cars">{cms.hero.primaryCta}<ArrowRight size={17} /></Link>
-                <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+                <TrackedExternalLink
+                  href={whatsappHref}
+                  eventName="whatsapp_click"
+                  eventParams={{ location: 'home_hero' }}
+                >
                   <MessageCircle size={17} />{t.nav.whatsapp}
-                </a>
+                </TrackedExternalLink>
               </div>
             </div>
           </div>
@@ -264,15 +376,15 @@ export default async function HomePage() {
                     <span>{t.home.ctaButton}</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
-                  <a
+                  <TrackedExternalLink
                     href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    eventName="whatsapp_click"
+                    eventParams={{ location: 'home_bottom_cta' }}
                     className="glass-interactive crystal-sheen min-h-[46px] px-5 rounded-xl flex items-center justify-center gap-2 text-sm font-medium transition-transform hover:-translate-y-0.5 active:scale-95"
                   >
                     <MessageCircle className="w-4 h-4" />
                     <span>WhatsApp</span>
-                  </a>
+                  </TrackedExternalLink>
                 </div>
               </CrystalCard>
             </MotionReveal>

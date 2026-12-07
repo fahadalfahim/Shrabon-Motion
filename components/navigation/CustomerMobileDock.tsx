@@ -15,6 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useApp } from '@/components/providers/AppProvider';
+import { trackEvent } from '@/lib/analytics/gtag';
 
 const IOS_DOCK_SPRING = {
   type: 'spring' as const,
@@ -190,7 +191,10 @@ export function CustomerMobileDock({ whatsappNumber = '+8801760366666' }: { what
                       href={act.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => setFabOpen(false)}
+                      onClick={() => {
+                        trackEvent('whatsapp_click', { location: 'mobile_fab_dock' });
+                        setFabOpen(false);
+                      }}
                     >
                       {cardBody}
                     </a>

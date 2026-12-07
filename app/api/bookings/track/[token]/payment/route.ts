@@ -11,6 +11,7 @@ const submitMfsSchema = z.object({
   senderPhone: z.string().min(8).max(30),
   transactionId: z.string().min(4).max(64),
   notes: z.string().max(300).optional(),
+  companyWebsite: z.string().max(200).optional(),
 });
 
 export async function POST(
@@ -32,6 +33,9 @@ export async function POST(
         { error: parsed.error.issues[0]?.message || 'Invalid MFS payment details.' },
         { status: 400 }
       );
+    }
+    if (parsed.data.companyWebsite && parsed.data.companyWebsite.trim().length > 0) {
+      return NextResponse.json({ error: 'Invalid submission.' }, { status: 400 });
     }
 
     const res = await submitGuestMfsPayment({
